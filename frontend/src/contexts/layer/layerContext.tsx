@@ -1,6 +1,4 @@
 import { createContext } from 'react';
-import { TActionCode } from '../../utils/constants';
-import { IScanCard } from '../../utils/api.interfaces';
 
 interface ILayerContextValue {
   isAgreed: boolean;
@@ -19,13 +17,11 @@ interface ILayerContextValue {
   isEmployeeShiftEditOpen: boolean;
   isEmployeeShiftDeleteOpen: boolean;
   isReportUpdateOpen: boolean;
-  isScanCardDeleteOpen: boolean;
+  isEmployeeProductDeleteOpen: boolean;
   isManualInputCreateOpen: boolean;
 
   selectedId: string;
-  selectedDate: string | null;
-  selectedActionCode: TActionCode;
-  scanCards: IScanCard[];
+  selectedActionCode: string;
 
   setIsAgreed: (value: boolean) => void;
   setIsOverlayOpen: (value: boolean) => void;
@@ -43,13 +39,11 @@ interface ILayerContextValue {
   setIsEmployeeShiftEditOpen: (value: boolean) => void;
   setIsEmployeeShiftDeleteOpen: (value: boolean) => void;
   setIsReportUpdateOpen: (value: boolean) => void;
-  setIsScanCardDeleteOpen: (value: boolean) => void;
+  setIsEmployeeProductDeleteOpen: (value: boolean) => void;
   setIsManualInputCreateOpen: (value: boolean) => void;
 
   setSelectedId: (value: string) => void;
-  setSelectedDate: (value: string | null) => void;
-  setSelectedActionCode: (value: TActionCode) => void;
-  setScanCards: React.Dispatch<React.SetStateAction<IScanCard[]>>;
+  setSelectedActionCode: (value: string) => void;
 }
 
 export const LayerContext = createContext<ILayerContextValue>({
@@ -69,13 +63,11 @@ export const LayerContext = createContext<ILayerContextValue>({
   isEmployeeShiftEditOpen: false,
   isEmployeeShiftDeleteOpen: false,
   isReportUpdateOpen: false,
-  isScanCardDeleteOpen: false,
+  isEmployeeProductDeleteOpen: false,
   isManualInputCreateOpen: false,
 
   selectedId: '',
-  selectedDate: null,
-  selectedActionCode: 'pack',
-  scanCards: [],
+  selectedActionCode: '',
 
   setIsAgreed: () => {},
   setIsOverlayOpen: () => {},
@@ -93,11 +85,9 @@ export const LayerContext = createContext<ILayerContextValue>({
   setIsEmployeeShiftEditOpen: () => {},
   setIsEmployeeShiftDeleteOpen: () => {},
   setIsReportUpdateOpen: () => {},
-  setIsScanCardDeleteOpen: () => {},
+  setIsEmployeeProductDeleteOpen: () => {},
   setIsManualInputCreateOpen: () => {},
 
   setSelectedId: () => {},
-  setSelectedDate: () => {},
   setSelectedActionCode: () => {},
-  setScanCards: () => {},
 });

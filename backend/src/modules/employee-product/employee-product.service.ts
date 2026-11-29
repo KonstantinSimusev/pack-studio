@@ -41,6 +41,41 @@ export class EmployeeProductService {
     }
   }
 
+  // Pages: Scan, ManualInput
+  // Привязать все рулоны без смены к смене упаковщика
+  async bindUnboundProductsToShift(
+    employeeId: string,
+    employeeShiftId: string,
+  ): Promise<void> {
+    const products =
+      await this.employeeProductRepository.findAllUnboundByEmployeeId(
+        employeeId,
+      );
+
+    for (const product of products) {
+      await this.employeeProductRepository.save({
+        id: product.id,
+        employeeShift: { id: employeeShiftId },
+      });
+    }
+  }
+
+  // Pages: Scan, ManualInput
+  // Отвязать все рулоны смены (мастер отправил упаковщика домой, поставил НБ)
+  async unbindProductsFromShift(employeeShiftId: string): Promise<void> {
+    const products =
+      await this.employeeProductRepository.findAllByEmployeeShiftId(
+        employeeShiftId,
+      );
+
+    for (const product of products) {
+      await this.employeeProductRepository.save({
+        id: product.id,
+        employeeShift: null,
+      });
+    }
+  }
+
   // 4. CRUD: Delete
   async deleteEmployeeProduct(id: string): Promise<ISuccess> {
     const result = await this.employeeProductRepository.delete(id);
@@ -49,6 +84,6 @@ export class EmployeeProductService {
       throw new NotFoundException('Запись продукции не найдена');
     }
 
-    return { message: 'Смена сотрудника успешно удалена' };
+    return { message: 'Продукция сотрудника успешно удалена' };
   }
 }

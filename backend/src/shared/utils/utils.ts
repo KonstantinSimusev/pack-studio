@@ -1,7 +1,4 @@
-import {
-  EProfessionCode,
-  EShiftCode,
-} from '../enums/enums';
+import { EProfessionCode, EScheduleCode, EShiftCode } from '../enums/enums';
 
 // Ключ даты: строка 'YYYY-MM-DD' без привязки к таймзоне
 export const toDateKey = (d: Date | string): string => {
@@ -38,7 +35,6 @@ export const toString = (value: unknown): string => {
   }
   return value.trim();
 };
-
 
 export const toOptionalString = (value: unknown): string | null => {
   if (value == null) return null;
@@ -175,3 +171,7 @@ export const hasManager = (professionCode: string): boolean => {
     EProfessionCode.DETAIL_MASTER,
   ].includes(professionCode as EProfessionCode);
 };
+
+// Приводим дубль графика «2» к каноническому «2-А»
+export const normalizeScheduleCode = (code: EScheduleCode): EScheduleCode =>
+  code === EScheduleCode.S_2 ? EScheduleCode.S_2A : code;

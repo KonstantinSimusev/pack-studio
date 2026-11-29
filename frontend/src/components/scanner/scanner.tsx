@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { IDetectedBarcode } from '@yudiel/react-qr-scanner';
 
 const Scanner = lazy(() =>
@@ -9,12 +9,37 @@ interface ILazyScannerProps {
   onScan: (codes: IDetectedBarcode[]) => void;
 }
 
-export const LazyScanner = ({ onScan }: ILazyScannerProps) => (
-  <Suspense fallback={<p>Загрузка сканера…</p>}>
-    <Scanner
-      constraints={{ facingMode: 'environment' }}
-      formats={['qr_code']}
-      onScan={onScan}
-    />
-  </Suspense>
-);
+export const LazyScanner = ({ onScan }: ILazyScannerProps) => {
+  const [deviceId, setDeviceId] = useState<string | undefined>();
+
+  useEffect(() => {
+    navigator.mediaDevices
+      .getUserMedia({ video: true })
+      .then((stream) => {
+        stream.getTracks().forEach((track) => track.stop());
+        return navigator.mediaDevices.enumerateDevices();
+      })
+      .then((devices) =>
+        setDeviceId(
+          devices.find(
+            (d) => d.kind === 'videoinput' && /iphone/i.test(d.label),
+          )?.deviceId,
+        ),
+      )
+      .catch(() => {});
+  }, []);
+
+  return (
+    <Suspense fallback={<p>Загрузка сканера…</p>}>
+      <Scanner
+        constraints={
+          deviceId
+            ? { deviceId: { exact: deviceId } }
+            : { facingMode: 'environment' }
+        }
+        formats={['qr_code']}
+        onScan={onScan}
+      />
+    </Suspense>
+  );
+};

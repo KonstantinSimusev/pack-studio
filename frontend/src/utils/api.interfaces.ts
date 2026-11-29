@@ -98,6 +98,12 @@ export interface ICreateShift {
   shiftCode: number;
 }
 
+export interface ISearchShift {
+  date: string; // формат YYYY-MM-DD
+  shiftCode: number;
+  teamNumber: number;
+}
+
 // TimesheetPage
 export interface ILastShift {
   id: string;
@@ -224,7 +230,7 @@ export interface IReportList {
   isReady: boolean;
 }
 
-export interface IScanCard {
+export interface IEmployeeProduct {
   id: string;
   actionCode: string;
   heatNumber: number;

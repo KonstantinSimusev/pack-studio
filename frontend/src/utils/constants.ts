@@ -1,26 +1,28 @@
 import { formatDateForDayUI } from './utils';
 
-export type TActionCode = 'pack' | 'fix' | 'repack' | 'case';
+export const ACTION_CODE = {
+  PACK: 'pack',
+  REPACK: 'repack',
+  FIX: 'fix',
+  CASE: 'case',
+  RAILWAY: 'railway',
+};
 
-// конфигурация строк сводки: label и actionCode статичны, value подставляется в компоненте
-export interface ISummaryItemConfig {
-  label: string;
-  actionCode: TActionCode;
-}
-
-export const SUMMARY_ITEMS_CONFIG: ISummaryItemConfig[] = [
-  { actionCode: 'pack', label: 'Упаковано' },
-  { actionCode: 'fix', label: 'Припаковано' },
-  { actionCode: 'repack', label: 'Переупаковано' },
-  { actionCode: 'case', label: 'Установлено чехлов' },
+export const SUMMARY_ITEMS_CONFIG = [
+  { actionCode: ACTION_CODE.PACK, label: 'Упаковано рулонов' },
+  { actionCode: ACTION_CODE.REPACK, label: 'Переупаковано рулонов' },
+  { actionCode: ACTION_CODE.FIX, label: 'Припаковано поддонов' },
+  { actionCode: ACTION_CODE.CASE, label: 'Установлено чехлов' },
+  { actionCode: ACTION_CODE.RAILWAY, label: 'Раскреплено вагонов' },
 ];
 
 // полный словарь «код → подпись»: доступ всегда возвращает string
-export const ACTION_LABELS: Record<TActionCode, string> = {
-  pack: 'Упаковка',
-  fix: 'Припаковка',
-  repack: 'Переупаковка',
-  case: 'Чехол',
+export const ACTION_LABELS: Record<string, string> = {
+  pack: 'Упаковка рулона',
+  repack: 'Переупаковка рулона',
+  fix: 'Припаковка поддона',
+  case: 'Установка чехла',
+  railway: 'Раскрепление вагона',
 };
 
 export const WORKSHOP_CODE = {
@@ -99,7 +101,6 @@ export const MENU_ITEMS = [
           PROFESSION_CODE.LEAD_MASTER,
           PROFESSION_CODE.MASTER,
           PROFESSION_CODE.DETAIL_MASTER,
-          PROFESSION_CODE.PRODUCTION_FOREMAN,
         ],
         workshops: [WORKSHOP_CODE.W_LPC11],
       },
@@ -163,18 +164,18 @@ export const MENU_ITEMS = [
     path: '/employee',
     label: 'Персонал',
     accessRules: [
-      {
-        professions: [
-          PROFESSION_CODE.LEAD_MASTER, // для примера
-          PROFESSION_CODE.PRODUCTION_FOREMAN, // для примера
-        ],
-        workshops: [WORKSHOP_CODE.W_LPC10], // для примера
-      },
+      // {
+      //   professions: [
+      //     PROFESSION_CODE.LEAD_MASTER, // для примера
+      //     PROFESSION_CODE.PRODUCTION_FOREMAN, // для примера
+      //   ],
+      //   workshops: [WORKSHOP_CODE.W_LPC10], // для примера
+      // },
       {
         professions: [PROFESSION_CODE.HEAD, PROFESSION_CODE.PRODUCTION_FOREMAN],
         workshops: [
-          WORKSHOP_CODE.W_LPC5, // для примера
-          WORKSHOP_CODE.W_PMP_SOUTH, // для примера
+          // WORKSHOP_CODE.W_LPC5, // для примера
+          // WORKSHOP_CODE.W_PMP_SOUTH, // для примера
           WORKSHOP_CODE.W_LPC11,
         ],
       },
@@ -221,6 +222,16 @@ export const MENU_ITEMS = [
           PROFESSION_CODE.PACKER,
           PROFESSION_CODE.STACKER,
         ],
+        workshops: [WORKSHOP_CODE.W_LPC11],
+      },
+    ],
+  },
+  {
+    path: '/packing-report',
+    label: 'Отчёт по упаковке',
+    accessRules: [
+      {
+        professions: [PROFESSION_CODE.PACKING_FOREMAN, PROFESSION_CODE.HEAD],
         workshops: [WORKSHOP_CODE.W_LPC11],
       },
     ],
@@ -279,10 +290,33 @@ today.setUTCHours(0, 0, 0, 0);
 const tomorrow = new Date(today);
 tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
 
-export const DATE_OPTIONS = [
+export const SHIFT_CREATE_DATE_OPTIONS = [
   { value: '', label: 'Не выбрано' },
   { value: getISODate(today), label: formatDateForDayUI(today) },
   { value: getISODate(tomorrow), label: formatDateForDayUI(tomorrow) },
+];
+
+const SHIFT_SEARCH_DAYS_BACK = 10;
+
+const getPastDates = (): { value: string; label: string }[] => {
+  const dates = [];
+
+  for (let i = -1; i <= SHIFT_SEARCH_DAYS_BACK; i += 1) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - i);
+
+    dates.push({
+      value: getISODate(date),
+      label: formatDateForDayUI(date),
+    });
+  }
+
+  return dates;
+};
+
+export const SHIFT_SEARCH_DATE_OPTIONS = [
+  { value: '', label: 'Не выбрано' },
+  ...getPastDates(),
 ];
 
 export const SHIFT_CODE_OPTIONS = [

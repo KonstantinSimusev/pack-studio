@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import clsx from 'clsx';
@@ -42,8 +42,16 @@ import {
   selectIsGetLastShiftWithChartReportLoading,
 } from '../services/slices/dashboard/slice';
 
-import { selectIsReportDownloading } from '../services/slices/excel/slice';
-import { selectIsCreateEmployeeProductLoading } from '../services/slices/employee-product/slice';
+import {
+  selectIsProductsReportDownloading,
+  selectIsShiftReportDownloading,
+} from '../services/slices/excel/slice';
+
+import {
+  selectIsCreateEmployeeProductLoading,
+  selectIsDeleteEmployeeProductLoading,
+  selectIsGetEmployeeProductsLoading,
+} from '../services/slices/employee-product/slice';
 
 import { ArchivePage } from '../pages/employee-product/archive/archive-page';
 import { DefaultPage } from '../pages/default/default-page';
@@ -51,6 +59,7 @@ import { HomePage } from '../pages/home/home-page';
 import { EmployeePage } from '../pages/employee/employee-page';
 import { ManualInputPage } from '../pages/employee-product/manual-input/manual-input-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
+import { PackingReportPage } from '../pages/employee-product/packing-report/packing-report-page';
 import { PackPage } from '../pages/master/pack/pack-page';
 import { ProductionPage } from '../pages/master/production/production-page';
 import { ResiduePage } from '../pages/master/residue/residue-page';
@@ -79,7 +88,7 @@ import { EmployeeShiftEditForm } from '../components/forms/employee-shift-edit-f
 import { EmployeeShiftDeleteForm } from '../components/forms/employee-shift-delete-form/employee-shift-delete-form';
 import { ManualInputCreateForm } from '../components/forms/manual-input-create-form/manual-input-create-form';
 import { ReportUpdateForm } from '../components/forms/report-update-form/report-update-form';
-import { ScanCardDeleteForm } from '../components/forms/scan-card-delete-form/scan-card-delete-form';
+import { EmployeeProductDeleteForm } from '../components/forms/employee-product-delete-form/employee-product-delete-form';
 import { ShiftCreateForm } from '../components/forms/shift-create-form/shift-create-form';
 
 import styles from './app.module.css';
@@ -100,7 +109,7 @@ const App = () => {
     isEmployeeShiftEditOpen,
     isEmployeeShiftDeleteOpen,
     isReportUpdateOpen,
-    isScanCardDeleteOpen,
+    isEmployeeProductDeleteOpen,
     isManualInputCreateOpen,
   } = useContext(LayerContext);
 
@@ -116,7 +125,7 @@ const App = () => {
   const isGetLastShiftLoading = useSelector(selectIsGetLastShiftLoading);
   const isGetShiftLoading = useSelector(selectIsGetShiftLoading);
   const isUpdateReportLoading = useSelector(selectIsUpdateReportLoading);
-  const isReportDownloading = useSelector(selectIsReportDownloading);
+  const isShiftReportDownloading = useSelector(selectIsShiftReportDownloading);
 
   const isGetLastShiftReportsLoading = useSelector(
     selectIsGetLastShiftReportsLoading,
@@ -148,6 +157,18 @@ const App = () => {
     selectIsCreateEmployeeProductLoading,
   );
 
+  const isGetEmployeeProductsLoading = useSelector(
+    selectIsGetEmployeeProductsLoading,
+  );
+
+  const isDeleteEmployeeProductLoading = useSelector(
+    selectIsDeleteEmployeeProductLoading,
+  );
+
+  const isProductsReportDownloading = useSelector(
+    selectIsProductsReportDownloading,
+  );
+
   const isLoading =
     isAuthLoading ||
     isUpdateAccountLoading ||
@@ -166,23 +187,14 @@ const App = () => {
     isGetAbsenceSummaryLoading ||
     isGetHomeTeamsLoading ||
     isGetLastShiftWithChartReportLoading ||
-    isReportDownloading ||
-    isCreateEmployeeProductLoading;
+    isShiftReportDownloading ||
+    isCreateEmployeeProductLoading ||
+    isGetEmployeeProductsLoading ||
+    isDeleteEmployeeProductLoading ||
+    isProductsReportDownloading;
 
   // Применяем задержку ТОЛЬКО к показу блокирующего слоя
-  const showBlocker = useLoaderWithDelay(isLoading, 0, 1000);
-
-  const lastScrollY = useRef(0);
-
-  useEffect(() => {
-    if (isOverlayOpen) {
-      lastScrollY.current = window.scrollY;
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-      window.scrollTo(0, lastScrollY.current);
-    }
-  }, [isOverlayOpen]);
+  const showBlocker = useLoaderWithDelay(isLoading, 300, 300);
 
   // Проверка токена — запускается всегда при монтировании
   useEffect(() => {
@@ -209,6 +221,7 @@ const App = () => {
               <Route path='/scan' element={<ScanPage />} />
               <Route path='/manual-input' element={<ManualInputPage />} />
               <Route path='/archive' element={<ArchivePage />} />
+              <Route path='/packing-report' element={<PackingReportPage />} />
               <Route path='*' element={<NotFoundPage />} />
             </Route>
           </Routes>
@@ -297,9 +310,9 @@ const App = () => {
         </Modal>
       )}
 
-      {isScanCardDeleteOpen && (
+      {isEmployeeProductDeleteOpen && (
         <Modal>
-          <ScanCardDeleteForm />
+          <EmployeeProductDeleteForm />
         </Modal>
       )}
 

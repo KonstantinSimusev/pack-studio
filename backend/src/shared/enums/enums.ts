@@ -92,7 +92,8 @@ export enum EAttendanceCode {
 
 export enum EActionCode {
   PACK = 'pack',
-  FIX = 'fix',
   REPACK = 'repack',
+  FIX = 'fix',
   CASE = 'case',
+  RAILWAY = 'railway',
 }

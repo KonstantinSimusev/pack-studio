@@ -1,7 +1,27 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
-import { isRelevantShift } from '../../shared/utils/utils';
-import { IProfile, ISuccess } from '../../shared/interfaces/api.interface';
+import {
+  isRelevantShift,
+  normalizeScheduleCode,
+} from '../../shared/utils/utils';
+
+import {
+  EActionCode,
+  EProfessionCode,
+  EScheduleCode,
+  EWorkshopCode,
+} from '../../shared/enums/enums';
+
+import {
+  IEmployeeProduct,
+  IEmployeeProductReport,
+  IProfile,
+  ISuccess,
+} from '../../shared/interfaces/api.interface';
 
 import { CreateEmployeeProductDto } from './dto/create-employee-product.dto';
 
@@ -35,11 +55,24 @@ export class EmployeeProductManagementService {
     // Получаем данные сотрудника, который сделал запрос
     const { employeeId, workshopCode, teamNumber, scheduleCode } = profile;
 
+    // Проверяем дубликат в базе данных
+    await this.employeeProductService.hasEmployeeProductDuplicate(
+      dto.actionCode,
+      dto.heatNumber,
+      dto.partyNumber,
+      dto.productNumber,
+    );
+
+    // Приводим код графика к каноническому виду («2» → «2-А»)
+    const normalizedScheduleCode = normalizeScheduleCode(
+      scheduleCode as EScheduleCode,
+    );
+
     // Получаем связянные сущности
     const [workshop, team, schedule, actionType, employee] = await Promise.all([
       this.workshopService.getWorkshopByCode(workshopCode),
       this.teamService.getTeamByNumber(teamNumber),
-      this.scheduleService.getScheduleByCode(scheduleCode),
+      this.scheduleService.getScheduleByCode(normalizedScheduleCode),
       this.actionTypeService.getActionTypeByCode(dto.actionCode),
       this.employeeService.getEntityById(employeeId),
     ]);
@@ -62,16 +95,8 @@ export class EmployeeProductManagementService {
       );
     }
 
-    // Проверяем дубликат в базе данных
-    await this.employeeProductService.hasEmployeeProductDuplicate(
-      dto.actionCode,
-      dto.heatNumber,
-      dto.partyNumber,
-      dto.productNumber,
-    );
-
     // Создаем продукцию сотрудника
-    const employeeProduct = await this.employeeProductRepository.create({
+    await this.employeeProductRepository.create({
       heatNumber: dto.heatNumber,
       partyNumber: dto.partyNumber,
       productNumber: dto.productNumber,
@@ -80,17 +105,101 @@ export class EmployeeProductManagementService {
       employee,
     });
 
-    // console.log
-    console.log(employeeProduct);
-
     return {
       message: 'Продукция сотрудника создана успешно',
     };
   }
 
-  // Проверяем последнюю смену на актуальность
-  // Если смена старая, то выходим из метода - создаем новую смену
-  // if (!isRelevantShift(shift.date, shift.shiftCode)) {
-  //   return null;
-  // }
+  // Pages: Scan, ManualInput
+  async getEmployeeProducts(profile: IProfile): Promise<IEmployeeProduct[]> {
+    // Получаем данные сотрудника, который сделал запрос
+    const { employeeId, workshopCode, teamNumber, scheduleCode } = profile;
+
+    // Приводим код графика к каноническому виду («2» → «2-А»)
+    const normalizedScheduleCode = normalizeScheduleCode(
+      scheduleCode as EScheduleCode,
+    );
+
+    // Получаем связянные сущности
+    const [workshop, team, schedule] = await Promise.all([
+      this.workshopService.getWorkshopByCode(workshopCode),
+      this.teamService.getTeamByNumber(teamNumber),
+      this.scheduleService.getScheduleByCode(normalizedScheduleCode),
+    ]);
+
+    // Получаем последнюю сохраненную смену в бд
+    const shift = await this.shiftService.getLastShiftWithEmployeeProducts(
+      workshop.id,
+      team.id,
+      schedule.id,
+    );
+
+    // Находим смену сотрудника
+    const employeeShift = shift.employeeShifts.find(
+      (item) => item.employee.id === employeeId,
+    );
+
+    if (!employeeShift) {
+      throw new NotFoundException(
+        `Смена сотрудника с ID сотрудника  ${employeeId} не найдена`,
+      );
+    }
+
+    // Проверяем последнюю смену на актуальность и выбранное рабочее место местером в табеле
+    // Если смена старая или работника нет на работе, то выходим из метода
+    if (
+      !isRelevantShift(shift.date, shift.shiftCode) ||
+      employeeShift.workplace === null
+    ) {
+      throw new ConflictException('Доступ закрыт');
+    }
+
+    const employeeProducts =
+      await this.employeeProductRepository.findAllByEmployeeShiftId(
+        employeeShift.id,
+      );
+
+    return employeeProducts.map((product) => ({
+      id: product.id,
+      actionCode: product.actionType.actionCode,
+      heatNumber: product.heatNumber,
+      partyNumber: product.partyNumber,
+      productNumber: product.productNumber,
+    }));
+  }
+
+  // отчет для бригадира в excel
+  async getEmployeeProductsReport(
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<IEmployeeProductReport[]> {
+    const workshopCode = EWorkshopCode.W_LPC11;
+    const workshop = await this.workshopService.getWorkshopByCode(workshopCode);
+
+    const employeeProducts =
+      await this.employeeProductRepository.findAllByShiftParams(
+        workshop.id,
+        shiftDate,
+        shiftCode,
+        teamNumber,
+      );
+
+    if (employeeProducts.length === 0) {
+      throw new NotFoundException('Смена не найдена');
+    }
+
+    return employeeProducts.map((product) => ({
+      personalNumber:
+        product.employeeShift.shiftProfession.professionCode ===
+        EProfessionCode.PACKER
+          ? product.employee.personalNumber
+          : null,
+      heatNumber: product.heatNumber,
+      partyNumber: product.partyNumber,
+      productNumber: product.productNumber,
+      actionCode: product.actionType.actionCode,
+      actionName: product.actionType.name.toLowerCase(),
+    }));
+  }
 }

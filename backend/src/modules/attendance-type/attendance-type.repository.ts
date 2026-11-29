@@ -11,6 +11,7 @@ export class AttendanceTypeRepository {
     private readonly attendanceTypeRepository: Repository<AttendanceType>,
   ) {}
 
+  // 2. CRUD: Read (общие методы поиска)
   async findByCode(attendanceCode: string): Promise<AttendanceType | null> {
     return this.attendanceTypeRepository.findOne({
       where: { attendanceCode },

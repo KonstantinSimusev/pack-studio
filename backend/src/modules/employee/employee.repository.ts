@@ -117,7 +117,7 @@ export class EmployeeRepository {
   }
 
   // 3. CRUD: Update
-  async save(employee: Employee): Promise<Employee> {
+  async save(employee: Partial<Employee>): Promise<Employee> {
     return this.employeeRepository.save(employee);
   }
 

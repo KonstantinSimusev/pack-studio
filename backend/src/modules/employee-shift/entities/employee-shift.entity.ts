@@ -62,7 +62,9 @@ export class EmployeeShift {
   attendanceType: AttendanceType;
 
   // Связь: много смен сотрудника — одно рабочее место
-  @ManyToOne(() => Workplace, (workplace) => workplace.employeeShifts)
+  @ManyToOne(() => Workplace, (workplace) => workplace.employeeShifts, {
+    nullable: true,
+  })
   @JoinColumn({ name: 'work_place_id' })
   workplace: Workplace | null;
 

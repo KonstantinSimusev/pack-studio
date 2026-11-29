@@ -1,6 +1,8 @@
-import { Body, Controller, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Post, Put, Req, UseGuards } from '@nestjs/common';
 
-import { ISuccess } from '../../shared/interfaces/api.interface';
+import { Request } from 'express';
+
+import { IProfile, ISuccess } from '../../shared/interfaces/api.interface';
 import { CreateEmployeeShiftDto } from './dto/create-employee-shift.dto';
 
 import { AuthGuard } from '../auth/guards/auth.guard';
@@ -25,7 +27,11 @@ export class EmployeeShiftManagementController {
   @UseGuards(AuthGuard)
   async updateEmployeeShift(
     @Body() dto: UpdateEmployeeShiftDto,
+    @Req() req: Request & { profile: IProfile },
   ): Promise<ISuccess> {
-    return this.employeeShiftManagementService.updateEmployeeShift(dto);
+    return this.employeeShiftManagementService.updateEmployeeShift(
+      dto,
+      req.profile,
+    );
   }
 }

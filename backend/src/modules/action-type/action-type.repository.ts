@@ -11,6 +11,7 @@ export class ActionTypeRepository {
     private readonly actionTypeRepository: Repository<ActionType>,
   ) {}
 
+  // 2. CRUD: Read (общие методы поиска)
   async findByCode(actionCode: string): Promise<ActionType | null> {
     return this.actionTypeRepository.findOne({
       where: { actionCode },

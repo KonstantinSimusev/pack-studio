@@ -3,8 +3,10 @@ import { useContext, useEffect, useState } from 'react';
 import { ICreateShift } from '../../../utils/api.interfaces';
 import { LayerContext } from '../../../contexts/layer/layerContext';
 
-// import { toDateString } from '../../../utils/utils';
-import { DATE_OPTIONS, SHIFT_CODE_OPTIONS } from '../../../utils/constants';
+import {
+  SHIFT_CODE_OPTIONS,
+  SHIFT_CREATE_DATE_OPTIONS,
+} from '../../../utils/constants';
 
 import {
   validateField,
@@ -15,7 +17,10 @@ import {
 import { useDispatch, useSelector } from '../../../services/store';
 import { selectProfile } from '../../../services/slices/auth/slice';
 
-// import { getShiftsByDate } from '../../../services/slices/shift/actions';
+import {
+  createShift,
+  getLastShift,
+} from '../../../services/slices/shift/actions';
 
 import {
   clearCreateShiftError,
@@ -24,14 +29,10 @@ import {
 
 import { Button } from '../../ui/buttons/button/button';
 import { Form } from '../../ui/form/form';
-import { ServerError } from '../../ui/server-error/server-error';
 import { SelectInput } from '../../ui/inputs/select-input/select-input';
+import { ServerError } from '../../ui/server-error/server-error';
 
 import styles from './shift-create-form.module.css';
-import {
-  createShift,
-  getLastShift,
-} from '../../../services/slices/shift/actions';
 
 interface IFormData extends Record<string, string> {
   date: string;
@@ -44,12 +45,8 @@ export const ShiftCreateForm = () => {
 
   const profile = useSelector(selectProfile);
 
-  const {
-    isShiftCreateOpen,
-    setIsOverlayOpen,
-    setIsShiftCreateOpen,
-    // setSelectedDate,
-  } = useContext(LayerContext);
+  const { isShiftCreateOpen, setIsOverlayOpen, setIsShiftCreateOpen } =
+    useContext(LayerContext);
 
   // Состояние для хранения значений полей формы
   const [formData, setFormData] = useState<IFormData>({
@@ -59,6 +56,7 @@ export const ShiftCreateForm = () => {
 
   // Состояние для хранения ошибок валидации
   const [errors, setErrors] = useState<{ [key: string]: string }>({
+    date: '',
     shiftDate: '',
   });
 
@@ -155,7 +153,7 @@ export const ShiftCreateForm = () => {
         name='date'
         value={formData.date}
         label='Дата'
-        options={DATE_OPTIONS}
+        options={SHIFT_CREATE_DATE_OPTIONS}
         className={styles.input}
         error={errors.date}
         onChange={handleChange}

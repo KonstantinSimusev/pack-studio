@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { TActionCode } from '../../utils/constants';
 import { LayerContext } from './layerContext';
-import { IScanCard } from '../../utils/api.interfaces';
 
 interface TLayerProviderProps {
   children: React.ReactNode;
@@ -28,16 +26,10 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
     useState(false);
 
   const [isReportUpdateOpen, setIsReportUpdateOpen] = useState(false);
-  const [isScanCardDeleteOpen, setIsScanCardDeleteOpen] = useState(false);
+  const [isEmployeeProductDeleteOpen, setIsEmployeeProductDeleteOpen] = useState(false);
   const [isManualInputCreateOpen, setIsManualInputCreateOpen] = useState(false);
-
   const [selectedId, setSelectedId] = useState('');
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  const [selectedActionCode, setSelectedActionCode] =
-    useState<TActionCode>('pack');
-
-  const [scanCards, setScanCards] = useState<IScanCard[]>([]);
+  const [selectedActionCode, setSelectedActionCode] = useState('');
 
   // Мемоизируем значение контекста
   const value = useMemo(
@@ -58,13 +50,11 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       isEmployeeShiftEditOpen,
       isEmployeeShiftDeleteOpen,
       isReportUpdateOpen,
-      isScanCardDeleteOpen,
+      isEmployeeProductDeleteOpen,
       isManualInputCreateOpen,
 
       selectedId,
-      selectedDate,
       selectedActionCode,
-      scanCards,
 
       setIsAgreed,
       setIsOverlayOpen,
@@ -82,13 +72,11 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       setIsEmployeeShiftEditOpen,
       setIsEmployeeShiftDeleteOpen,
       setIsReportUpdateOpen,
-      setIsScanCardDeleteOpen,
+      setIsEmployeeProductDeleteOpen,
       setIsManualInputCreateOpen,
 
       setSelectedId,
-      setSelectedDate,
       setSelectedActionCode,
-      setScanCards,
     }),
     [
       isAgreed,
@@ -107,13 +95,11 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       isEmployeeShiftEditOpen,
       isEmployeeShiftDeleteOpen,
       isReportUpdateOpen,
-      isScanCardDeleteOpen,
+      isEmployeeProductDeleteOpen,
       isManualInputCreateOpen,
 
       selectedId,
-      selectedDate,
       selectedActionCode,
-      scanCards,
     ],
   );
 

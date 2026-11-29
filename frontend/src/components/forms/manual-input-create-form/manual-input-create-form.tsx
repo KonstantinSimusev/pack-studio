@@ -12,7 +12,10 @@ import {
 import { LayerContext } from '../../../contexts/layer/layerContext';
 
 import { useDispatch, useSelector } from '../../../services/store';
-import { createEmployeeProduct } from '../../../services/slices/employee-product/actions';
+import {
+  createEmployeeProduct,
+  getEmployeeProducts,
+} from '../../../services/slices/employee-product/actions';
 
 import {
   clearCreateEmployeeProductError,
@@ -128,6 +131,7 @@ export const ManualInputCreateForm = () => {
 
     try {
       await dispatch(createEmployeeProduct(data)).unwrap();
+      await dispatch(getEmployeeProducts()).unwrap();
 
       setIsManualInputCreateOpen(false);
       setIsOverlayOpen(false);

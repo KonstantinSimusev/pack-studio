@@ -1,72 +1,115 @@
-import { useContext } from 'react';
+import { useContext, useEffect } from 'react';
 
-import { PROFESSION_CODE, TActionCode } from '../../../utils/constants';
+import {
+  ACTION_CODE,
+  ACTION_LABELS,
+  PROFESSION_CODE,
+} from '../../../utils/constants';
+
 import { LayerContext } from '../../../contexts/layer/layerContext';
 
-import { useSelector } from '../../../services/store';
+import { useDispatch, useSelector } from '../../../services/store';
+import { getEmployeeProducts } from '../../../services/slices/employee-product/actions';
+
 import { selectProfile } from '../../../services/slices/auth/slice';
 
+import {
+  clearCreateEmployeeProductError,
+  clearEmployeeProducts,
+  selectEmployeeProducts,
+  selectGetEmployeeProductsError,
+  selectIsEmployeeProductsLoaded,
+} from '../../../services/slices/employee-product/slice';
+
+import { EmployeeProductInfoCard } from '../../../components/cards/employee-product-info-card/employee-product-info-card';
+import { EmployeeProductList } from '../../../components/lists/employee-product-list/employee-product-list';
 import { ScanButton } from '../../../components/ui/buttons/scan-button/scan-button';
-import { ScanCardList } from '../../../components/lists/scan-card-list/scan-card-list';
-import { ScanCardSummary } from '../../../components/cards/scan-card-summary/scan-card-summary';
 
 import styles from './manual-input-page.module.css';
 
 export const ManualInputPage = () => {
   const {
-    scanCards,
     setIsOverlayOpen,
-    setIsScanCardDeleteOpen,
     setIsManualInputCreateOpen,
     setSelectedActionCode,
-    setScanCards,
   } = useContext(LayerContext);
 
+  const dispatch = useDispatch();
   const profile = useSelector(selectProfile);
+  const employeeProducts = useSelector(selectEmployeeProducts);
+  const isLoaded = useSelector(selectIsEmployeeProductsLoaded);
+  const isNoAccess = useSelector(selectGetEmployeeProductsError);
 
-  if (!profile) {
-    return null; // или <Loader /> / заглушку «Профиль не загружен»
-  }
+  // Обновление данных при открытии вкладки браузера вновь
+  useEffect(() => {
+    dispatch(getEmployeeProducts());
 
-  // один метод для всех трёх кнопок: открывает overlay и модалку с формой
-  const handleOpenManualInput = (actionCode: TActionCode) => {
+    // Мгновенное обновление при возврате на вкладку
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        dispatch(getEmployeeProducts());
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // Очистка при уходе со страницы
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      dispatch(clearEmployeeProducts());
+      dispatch(clearCreateEmployeeProductError());
+    };
+  }, []);
+
+  // открывает overlay и модалку с формой
+  const handleOpenManualInput = (actionCode: string) => {
     setSelectedActionCode(actionCode);
     setIsOverlayOpen(true);
     setIsManualInputCreateOpen(true);
   };
 
-  const onDelete = (id: string) => {
-    // if (shiftId) {
-    //   setSelectedId(shiftId);
-    // }
-
-    // Сюда диспатч + бекенд запрос
-    setScanCards((prev) => prev.filter((card) => card.id !== id));
-    setIsOverlayOpen(true);
-    setIsScanCardDeleteOpen(true);
+  // открывает overlay и модалку с формой RAILWAY
+  const handleOpenRailwayManualInput = (actionCode: string) => {
+    setSelectedActionCode(actionCode);
+    // setIsOverlayOpen(true);
+    // setIsManualInputCreateOpen(true);
+    console.log('Форма с полем номера вагона')
   };
+
+  // Пока идёт загрузка — лоадер уже показан в App, здесь ничего не рисуем
+  if (!isLoaded) {
+    return null;
+  }
+
+  if (isNoAccess) {
+    return <div className={styles.isNoAccess}>{isNoAccess}</div>;
+  }
+
+  if (!profile) {
+    return null; // или <Loader /> / заглушку «Профиль не загружен»
+  }
 
   return (
     <div className={styles.container}>
       <div className={styles.buttons}>
+        <p className={styles.info}>Нажмите для ручного ввода...</p>
         {profile.professionCode === PROFESSION_CODE.PACKER && (
           <>
             <ScanButton
-              actionCode='pack'
-              label='Упаковка'
-              onAction={() => handleOpenManualInput('pack')}
+              actionCode={ACTION_CODE.PACK}
+              label={ACTION_LABELS[ACTION_CODE.PACK]}
+              onAction={() => handleOpenManualInput(ACTION_CODE.PACK)}
             />
 
             <ScanButton
-              actionCode='fix'
-              label='Припаковка'
-              onAction={() => handleOpenManualInput('fix')}
+              actionCode={ACTION_CODE.REPACK}
+              label={ACTION_LABELS[ACTION_CODE.REPACK]}
+              onAction={() => handleOpenManualInput(ACTION_CODE.REPACK)}
             />
 
             <ScanButton
-              actionCode='repack'
-              label='Переупаковка'
-              onAction={() => handleOpenManualInput('repack')}
+              actionCode={ACTION_CODE.FIX}
+              label={ACTION_LABELS[ACTION_CODE.FIX]}
+              onAction={() => handleOpenManualInput(ACTION_CODE.FIX)}
             />
           </>
         )}
@@ -74,23 +117,31 @@ export const ManualInputPage = () => {
         {(profile.professionCode === PROFESSION_CODE.LEAD_OPERATOR ||
           profile.professionCode === PROFESSION_CODE.OPERATOR) && (
           <ScanButton
-            actionCode='pack'
-            label='Упаковка'
-            onAction={() => handleOpenManualInput('pack')}
+            actionCode={ACTION_CODE.PACK}
+            label={ACTION_LABELS[ACTION_CODE.PACK]}
+            onAction={() => handleOpenManualInput(ACTION_CODE.PACK)}
           />
         )}
 
         {profile.professionCode === PROFESSION_CODE.STACKER && (
-          <ScanButton
-            actionCode='case'
-            label='Чехол'
-            onAction={() => handleOpenManualInput('case')}
-          />
+          <>
+            <ScanButton
+              actionCode={ACTION_CODE.RAILWAY}
+              label={ACTION_LABELS[ACTION_CODE.RAILWAY]}
+              onAction={() => handleOpenRailwayManualInput(ACTION_CODE.RAILWAY)}
+            />
+
+            <ScanButton
+              actionCode={ACTION_CODE.CASE}
+              label={ACTION_LABELS[ACTION_CODE.CASE]}
+              onAction={() => handleOpenManualInput(ACTION_CODE.CASE)}
+            />
+          </>
         )}
       </div>
 
-      <ScanCardSummary cards={scanCards} />
-      <ScanCardList cards={scanCards} onDelete={onDelete} />
+      <EmployeeProductInfoCard list={employeeProducts ?? []} />
+      <EmployeeProductList list={employeeProducts ?? []} />
     </div>
   );
 };

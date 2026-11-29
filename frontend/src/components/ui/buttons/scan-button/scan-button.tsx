@@ -1,14 +1,14 @@
 import clsx from 'clsx';
 
+import { ACTION_CODE } from '../../../../utils/constants';
 import { Button } from '../button/button';
 
 import styles from './scan-button.module.css';
-import { TActionCode } from '../../../../utils/constants';
 
 interface IProps {
-  actionCode: TActionCode;
+  actionCode: string;
   label: string;
-  onAction: (actionCode: TActionCode) => void;
+  onAction: (actionCode: string) => void;
 }
 
 export const ScanButton = ({ actionCode, label, onAction }: IProps) => {
@@ -16,10 +16,11 @@ export const ScanButton = ({ actionCode, label, onAction }: IProps) => {
     <Button
       type='button'
       className={clsx(
-        actionCode === 'pack' && styles.packButton,
-        actionCode === 'fix' && styles.fixButton,
-        actionCode === 'repack' && styles.repackButton,
-        actionCode === 'case' && styles.caseButton,
+        actionCode === ACTION_CODE.PACK && styles.packButton,
+        actionCode === ACTION_CODE.REPACK && styles.repackButton,
+        actionCode === ACTION_CODE.FIX && styles.fixButton,
+        actionCode === ACTION_CODE.CASE && styles.caseButton,
+        actionCode === ACTION_CODE.RAILWAY && styles.railwayButton,
       )}
       onClick={() => onAction(actionCode)}
     >

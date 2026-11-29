@@ -29,7 +29,7 @@ export const ShiftPage = () => {
     setIsOverlayOpen,
     setIsEmployeeAddOpen,
     setSelectedId,
-    setSelectedDate,
+    // setSelectedDate,
   } = useContext(LayerContext);
 
   const { shiftId } = useParams();
@@ -40,14 +40,12 @@ export const ShiftPage = () => {
   const focusEmployeeShiftId = useSelector(selectAddedEmployeeShiftId);
 
   useEffect(() => {
-    // window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-
     if (shiftId) {
       dispatch(getShiftById(shiftId));
     }
   }, []);
 
-  // 2. Очистка при уходе со страницы
+  // Очистка при уходе со страницы
   useEffect(() => {
     return () => {
       dispatch(clearShift());
@@ -56,9 +54,9 @@ export const ShiftPage = () => {
   }, []);
 
   const handleBackClick = () => {
-    if (shift) {
-      setSelectedDate(shift.date);
-    }
+    // if (shift) {
+    //   setSelectedDate(shift.date);
+    // }
 
     navigate(-1);
   };

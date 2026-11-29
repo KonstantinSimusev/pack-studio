@@ -270,3 +270,20 @@ export interface IReportData {
   teamNumber: number;
   sections: IReportSection[];
 }
+
+export interface IEmployeeProduct {
+  id: string;
+  actionCode: string;
+  heatNumber: number;
+  partyNumber: number;
+  productNumber: number;
+}
+
+export interface IEmployeeProductReport {
+  personalNumber: number | null; // личный номер — только для упаковщиков
+  heatNumber: number;
+  partyNumber: number;
+  productNumber: number;
+  actionCode: string;
+  actionName: string;
+}

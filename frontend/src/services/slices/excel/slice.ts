@@ -1,48 +1,90 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { downloadExcelReport } from './actions';
+import {
+  downloadExcelEmployeeProductsReport,
+  downloadExcelShiftReport,
+} from './actions';
 
 interface IExcelState {
-  isReportDownloading: boolean;
-  reportDownloadError: string | null;
+  isShiftReportDownloading: boolean;
+  shiftReportDownloadError: string | null;
+
+  isProductsReportDownloading: boolean;
+  productsReportDownloadError: string | null;
 }
 
 const initialState: IExcelState = {
-  isReportDownloading: false,
-  reportDownloadError: null,
+  isShiftReportDownloading: false,
+  shiftReportDownloadError: null,
+
+  isProductsReportDownloading: false,
+  productsReportDownloadError: null,
 };
 
 export const excelSlice = createSlice({
   name: 'excel',
   initialState,
   reducers: {
-    clearReportDownloadError: (state) => {
-      state.reportDownloadError = null;
+    clearShiftReportDownloadError: (state) => {
+      state.shiftReportDownloadError = null;
+    },
+    clearProductsReportDownloadError: (state) => {
+      state.productsReportDownloadError = null;
     },
   },
   selectors: {
-    selectIsReportDownloading: (state: IExcelState) =>
-      state.isReportDownloading,
-    selectReportDownloadError: (state: IExcelState) =>
-      state.reportDownloadError,
+    selectIsShiftReportDownloading: (state: IExcelState) =>
+      state.isShiftReportDownloading,
+    selectShiftReportDownloadError: (state: IExcelState) =>
+      state.shiftReportDownloadError,
+
+    selectIsProductsReportDownloading: (state: IExcelState) =>
+      state.isProductsReportDownloading,
+    selectProductsReportDownloadError: (state: IExcelState) =>
+      state.productsReportDownloadError,
   },
   extraReducers: (builder) => {
     builder
-      .addCase(downloadExcelReport.pending, (state) => {
-        state.isReportDownloading = true;
-        state.reportDownloadError = null;
+      .addCase(downloadExcelShiftReport.pending, (state) => {
+        state.isShiftReportDownloading = true;
+        state.shiftReportDownloadError = null;
       })
-      .addCase(downloadExcelReport.fulfilled, (state) => {
-        state.isReportDownloading = false;
-        state.reportDownloadError = null;
+      .addCase(downloadExcelShiftReport.fulfilled, (state) => {
+        state.isShiftReportDownloading = false;
+        state.shiftReportDownloadError = null;
       })
-      .addCase(downloadExcelReport.rejected, (state, action) => {
-        state.isReportDownloading = false;
-        state.reportDownloadError = action.payload as string;
-      });
+      .addCase(downloadExcelShiftReport.rejected, (state, action) => {
+        state.isShiftReportDownloading = false;
+        state.shiftReportDownloadError =
+          action.error.message ?? 'Не удалось скачать отчёт';
+      })
+
+      .addCase(downloadExcelEmployeeProductsReport.pending, (state) => {
+        state.isProductsReportDownloading = true;
+        state.productsReportDownloadError = null;
+      })
+      .addCase(downloadExcelEmployeeProductsReport.fulfilled, (state) => {
+        state.isProductsReportDownloading = false;
+        state.productsReportDownloadError = null;
+      })
+      .addCase(
+        downloadExcelEmployeeProductsReport.rejected,
+        (state, action) => {
+          state.isProductsReportDownloading = false;
+          state.productsReportDownloadError =
+            action.error.message ?? 'Не удалось скачать отчёт по продукции';
+        },
+      );
   },
 });
 
-export const { clearReportDownloadError } = excelSlice.actions;
+export const {
+  clearShiftReportDownloadError,
+  clearProductsReportDownloadError,
+} = excelSlice.actions;
 
-export const { selectIsReportDownloading, selectReportDownloadError } =
-  excelSlice.selectors;
+export const {
+  selectIsShiftReportDownloading,
+  selectShiftReportDownloadError,
+  selectIsProductsReportDownloading,
+  selectProductsReportDownloadError,
+} = excelSlice.selectors;

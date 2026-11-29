@@ -1,3 +1,8 @@
+.isNoAccess {
+  margin: 0 30px;
+  opacity: 0.6;
+}
+
 .container {
   display: flex;
   flex-direction: column;
@@ -19,4 +24,9 @@
   align-self: stretch;
   gap: 30px;
   margin: 0 30px;
+}
+
+.info {
+  opacity: 0.6;
+  font-size: 14px;
 }

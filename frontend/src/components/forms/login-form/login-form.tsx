@@ -114,6 +114,15 @@ export const LoginForm = () => {
       const employee = await dispatch(loginEmployee(formData)).unwrap();
 
       switch (employee.professionCode) {
+        // Главная страница для руководителей
+        case PROFESSION_CODE.MANAGER:
+        case PROFESSION_CODE.HEAD:
+        case PROFESSION_CODE.LEAD_MASTER:
+        case PROFESSION_CODE.MASTER:
+        case PROFESSION_CODE.DETAIL_MASTER:
+          navigate('/home');
+          break;
+
         // Укладчики и операторы — на сканирование
         case PROFESSION_CODE.LEAD_OPERATOR:
         case PROFESSION_CODE.OPERATOR:
@@ -122,19 +131,12 @@ export const LoginForm = () => {
           navigate('/scan');
           break;
 
-        // Руководящий состав — на главную
-        case PROFESSION_CODE.MANAGER:
-        case PROFESSION_CODE.HEAD:
-        case PROFESSION_CODE.LEAD_MASTER:
-        case PROFESSION_CODE.MASTER:
-        case PROFESSION_CODE.DETAIL_MASTER:
-        case PROFESSION_CODE.PRODUCTION_FOREMAN:
-          navigate('/home');
+        // Бригадир - отчёт по упаковке
+        case PROFESSION_CODE.PACKING_FOREMAN:
+          navigate('/packing-report');
           break;
 
-        // Остальные профессии
-        // ВАЖНО!!! нужен выход из аакаунта
-        // Сейчас не разаработано
+        // Остальные профессии не допущены
         default:
           dispatch(logoutEmployee());
       }

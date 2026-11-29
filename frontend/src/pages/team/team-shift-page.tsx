@@ -5,7 +5,7 @@ import { formatDayShortMonth } from '../../utils/utils';
 
 import { useDispatch, useSelector } from '../../services/store';
 import { getLastShiftWithChartReport } from '../../services/slices/dashboard/actions';
-import { downloadExcelReport } from '../../services/slices/excel/actions';
+import { downloadExcelShiftReport } from '../../services/slices/excel/actions';
 
 import {
   clearLastShiftWithChartReport,
@@ -31,7 +31,7 @@ export const TeamShiftPage = () => {
 
   const isLoaded = useSelector(selectIsLastShiftWithChartReportLoaded);
 
-  // Обновление данных 1 раз в сутки и приоткрытие вкладки браузера вновь
+  // Обновление данных при открытие вкладки браузера вновь
   useEffect(() => {
     if (teamNumber) {
       dispatch(getLastShiftWithChartReport(Number(teamNumber)));
@@ -200,7 +200,7 @@ export const TeamShiftPage = () => {
         <Button
           type='button'
           className={styles.downloadButton}
-          onClick={() => dispatch(downloadExcelReport(list.shiftId))}
+          onClick={() => dispatch(downloadExcelShiftReport(list.shiftId))}
         >
           Скачать рапорт
         </Button>

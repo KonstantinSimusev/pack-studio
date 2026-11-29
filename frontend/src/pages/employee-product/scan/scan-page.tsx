@@ -1,45 +1,75 @@
 import type { IDetectedBarcode } from '@yudiel/react-qr-scanner';
-import { useContext, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { parseLabel } from '../../../utils/utils';
-import { PROFESSION_CODE, TActionCode } from '../../../utils/constants';
-import { LayerContext } from '../../../contexts/layer/layerContext';
+import {
+  ACTION_CODE,
+  ACTION_LABELS,
+  PROFESSION_CODE,
+} from '../../../utils/constants';
 
 import { useDispatch, useSelector } from '../../../services/store';
+
+import {
+  createEmployeeProduct,
+  getEmployeeProducts,
+} from '../../../services/slices/employee-product/actions';
+
 import { selectProfile } from '../../../services/slices/auth/slice';
-
-import { IScanCard } from '../../../utils/api.interfaces';
-import { Button } from '../../../components/ui/buttons/button/button';
-import { LazyScanner } from '../../../components/scanner/scanner';
-import { ScanButton } from '../../../components/ui/buttons/scan-button/scan-button';
-import { ScanCardList } from '../../../components/lists/scan-card-list/scan-card-list';
-import { ScanCardSummary } from '../../../components/cards/scan-card-summary/scan-card-summary';
-
-import styles from './scan-page.module.css';
 
 import {
   clearCreateEmployeeProductError,
+  clearEmployeeProducts,
   selectCreateEmployeeProductError,
+  selectEmployeeProducts,
+  selectGetEmployeeProductsError,
+  selectIsEmployeeProductsLoaded,
 } from '../../../services/slices/employee-product/slice';
-import { createEmployeeProduct } from '../../../services/slices/employee-product/actions';
+
+import { Button } from '../../../components/ui/buttons/button/button';
+import { EmployeeProductList } from '../../../components/lists/employee-product-list/employee-product-list';
+import { EmployeeProductInfoCard } from '../../../components/cards/employee-product-info-card/employee-product-info-card';
+import { LazyScanner } from '../../../components/scanner/scanner';
+import { ScanButton } from '../../../components/ui/buttons/scan-button/scan-button';
+
+import styles from './scan-page.module.css';
 
 export const ScanPage = () => {
-  const { scanCards, setIsOverlayOpen, setIsScanCardDeleteOpen, setScanCards } =
-    useContext(LayerContext);
-
   const dispatch = useDispatch();
-  const serverError = useSelector(selectCreateEmployeeProductError);
+  const profile = useSelector(selectProfile);
+  const employeeProducts = useSelector(selectEmployeeProducts);
+  const isLoaded = useSelector(selectIsEmployeeProductsLoaded);
+  const isNoAccess = useSelector(selectGetEmployeeProductsError);
+
+  const serverCreateEmployeeProductError = useSelector(
+    selectCreateEmployeeProductError,
+  );
 
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [action, setAction] = useState<TActionCode>();
+  const [action, setAction] = useState<string>();
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const profile = useSelector(selectProfile);
+  // Обновление данных при открытии вкладки браузера вновь
+  useEffect(() => {
+    dispatch(getEmployeeProducts());
 
-  if (!profile) {
-    return null; // или <Loader /> / заглушку «Профиль не загружен»
-  }
+    // Мгновенное обновление при возврате на вкладку
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        dispatch(getEmployeeProducts());
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
 
-  const handleScan = (actionCode: TActionCode) => {
+    // Очистка при уходе со страницы
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      dispatch(clearEmployeeProducts());
+      dispatch(clearCreateEmployeeProductError());
+    };
+  }, []);
+
+  const handleScan = (actionCode: string) => {
     dispatch(clearCreateEmployeeProductError());
     setAction(actionCode);
     setScannerOpen(true);
@@ -47,49 +77,45 @@ export const ScanPage = () => {
 
   const handleCloseScanner = () => setScannerOpen(false);
 
-  const addCard = (
-    label: NonNullable<ReturnType<typeof parseLabel>>,
-    actionCode: TActionCode,
-  ) => {
-    const newCard: IScanCard = {
-      id: crypto.randomUUID(),
-      ...label,
-      actionCode,
-    };
-
-    setScanCards((prev) => [newCard, ...prev]);
-  };
-
   const handleQrScanned = async (codes: IDetectedBarcode[]) => {
+    if (isProcessing) return; // страховка на случай гонки состояний
+
     const label = parseLabel(codes[0]?.rawValue ?? '');
     if (!label || !label.productNumber) return;
 
-    const actionCode = action as TActionCode;
+    const actionCode = action as string;
 
-    await dispatch(
-      createEmployeeProduct({
-        actionCode,
-        heatNumber: label.heatNumber,
-        partyNumber: label.partyNumber,
-        productNumber: label.productNumber,
-      }),
-    ).unwrap();
+    setIsProcessing(true);
+    try {
+      await dispatch(
+        createEmployeeProduct({
+          actionCode,
+          heatNumber: label.heatNumber,
+          partyNumber: label.partyNumber,
+          productNumber: label.productNumber,
+        }),
+      ).unwrap();
 
-    addCard(label, action ?? 'pack');
-    handleCloseScanner();
+      await dispatch(getEmployeeProducts()).unwrap();
+
+      handleCloseScanner(); // сканер размонтируется — пауза снимается сама
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  const onDelete = (id: string) => {
-    // if (shiftId) {
-    //   setSelectedId(shiftId);
-    // }
+  // Пока идёт загрузка — лоадер уже показан в App, здесь ничего не рисуем
+  if (!isLoaded) {
+    return null;
+  }
 
-    // Сюда диспатч + бекенд запрос
-    setScanCards((prev) => prev.filter((card) => card.id !== id));
+  if (isNoAccess) {
+    return <div className={styles.isNoAccess}>{isNoAccess}</div>;
+  }
 
-    setIsOverlayOpen(true);
-    setIsScanCardDeleteOpen(true);
-  };
+  if (!profile) {
+    return null; // или <Loader /> / заглушку «Профиль не загружен»
+  }
 
   return (
     <div className={styles.container}>
@@ -98,7 +124,9 @@ export const ScanPage = () => {
           <LazyScanner onScan={handleQrScanned} />
 
           <div className={styles.message}>
-            {serverError && <p className={styles.error}>{serverError}</p>}
+            {serverCreateEmployeeProductError && (
+              <p className={styles.error}>{serverCreateEmployeeProductError}</p>
+            )}
           </div>
 
           <Button
@@ -112,24 +140,25 @@ export const ScanPage = () => {
       ) : (
         <>
           <div className={styles.buttons}>
+            <p className={styles.info}>Нажмите для сканирования...</p>
             {profile.professionCode === PROFESSION_CODE.PACKER && (
               <>
                 <ScanButton
-                  actionCode='pack'
-                  label='Упаковка'
-                  onAction={() => handleScan('pack')}
+                  actionCode={ACTION_CODE.PACK}
+                  label={ACTION_LABELS[ACTION_CODE.PACK]}
+                  onAction={() => handleScan(ACTION_CODE.PACK)}
                 />
 
                 <ScanButton
-                  actionCode='fix'
-                  label='Припаковка'
-                  onAction={() => handleScan('fix')}
+                  actionCode={ACTION_CODE.REPACK}
+                  label={ACTION_LABELS[ACTION_CODE.REPACK]}
+                  onAction={() => handleScan(ACTION_CODE.REPACK)}
                 />
 
                 <ScanButton
-                  actionCode='repack'
-                  label='Переупаковка'
-                  onAction={() => handleScan('repack')}
+                  actionCode={ACTION_CODE.FIX}
+                  label={ACTION_LABELS[ACTION_CODE.FIX]}
+                  onAction={() => handleScan(ACTION_CODE.FIX)}
                 />
               </>
             )}
@@ -137,23 +166,23 @@ export const ScanPage = () => {
             {(profile.professionCode === PROFESSION_CODE.LEAD_OPERATOR ||
               profile.professionCode === PROFESSION_CODE.OPERATOR) && (
               <ScanButton
-                actionCode='pack'
-                label='Упаковка'
-                onAction={() => handleScan('pack')}
+                actionCode={ACTION_CODE.PACK}
+                label={ACTION_LABELS[ACTION_CODE.PACK]}
+                onAction={() => handleScan(ACTION_CODE.PACK)}
               />
             )}
 
             {profile.professionCode === PROFESSION_CODE.STACKER && (
               <ScanButton
-                actionCode='case'
-                label='Чехол'
-                onAction={() => handleScan('case')}
+                actionCode={ACTION_CODE.CASE}
+                label={ACTION_LABELS[ACTION_CODE.CASE]}
+                onAction={() => handleScan(ACTION_CODE.CASE)}
               />
             )}
           </div>
 
-          <ScanCardSummary cards={scanCards} />
-          <ScanCardList cards={scanCards} onDelete={onDelete} />
+          <EmployeeProductInfoCard list={employeeProducts ?? []} />
+          <EmployeeProductList list={employeeProducts ?? []} />
         </>
       )}
     </div>

@@ -154,7 +154,7 @@ export class ShiftRepository {
     });
   }
 
-  // Excel Report
+  // Excel Report Page
   async findByIdWithExcelReport(id: string): Promise<Shift | null> {
     return this.shiftRepository.findOne({
       where: { id },
@@ -186,6 +186,7 @@ export class ShiftRepository {
         'schedule',
         'employeeShifts.employee',
         'employeeShifts.attendanceType',
+        'employeeShifts.workplace',
       ],
     });
   }

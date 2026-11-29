@@ -19,14 +19,12 @@ export const Sidebar = () => {
     setIsOverlayOpen,
     setIsMenuOpen,
     setIsLogoutOpen,
-    setSelectedDate,
   } = useContext(LayerContext);
 
   const profile = useSelector(selectProfile);
   const location = useLocation(); // Получаем текущий путь
 
   const handleMenuItemClick = () => {
-    setSelectedDate(null); // Сбрасываем дату при переходе
     setIsOverlayOpen(false);
     setIsMenuOpen(false);
   };

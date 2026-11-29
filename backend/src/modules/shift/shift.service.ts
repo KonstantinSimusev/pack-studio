@@ -148,7 +148,7 @@ export class ShiftService {
     );
 
     if (!shift) {
-      throw new NotFoundException('Смена не найдена');
+      throw new NotFoundException('Смена не создана');
     }
 
     return shift;

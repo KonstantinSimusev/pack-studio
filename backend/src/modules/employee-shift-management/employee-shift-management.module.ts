@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { AttendanceTypeModule } from '../attendance-type/attendance-type.module';
 import { EmployeeModule } from '../employee/employee.module';
+import { EmployeeProductModule } from '../employee-product/employee-product.module';
 import { EmployeeShiftModule } from '../employee-shift/employee-shift.module';
 import { ProfessionModule } from '../profession/profession.module';
 import { ShiftModule } from '../shift/shift.module';
@@ -14,6 +15,7 @@ import { EmployeeShiftManagementService } from './employee-shift-management.serv
   imports: [
     AttendanceTypeModule,
     EmployeeModule,
+    EmployeeProductModule,
     EmployeeShiftModule,
     ProfessionModule,
     ShiftModule,

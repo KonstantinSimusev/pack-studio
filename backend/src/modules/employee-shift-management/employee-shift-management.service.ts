@@ -1,8 +1,12 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 
 import { hasManager } from '../../shared/utils/utils';
-import { EAttendanceCode } from '../../shared/enums/enums';
-import { IAddSuccess, ISuccess } from '../../shared/interfaces/api.interface';
+import { EAttendanceCode, EProfessionCode } from '../../shared/enums/enums';
+import {
+  IAddSuccess,
+  IProfile,
+  ISuccess,
+} from '../../shared/interfaces/api.interface';
 
 import { CreateEmployeeShiftDto } from './dto/create-employee-shift.dto';
 import { UpdateEmployeeShiftDto } from './dto/update-employee-shift.dto';
@@ -10,6 +14,7 @@ import { UpdateEmployeeShiftDto } from './dto/update-employee-shift.dto';
 import { EmployeeShiftRepository } from '../employee-shift/employee-shift.repository';
 
 import { AttendanceTypeService } from '../attendance-type/attendance-type.service';
+import { EmployeeProductService } from '../employee-product/employee-product.service';
 import { EmployeeService } from '../employee/employee.service';
 import { EmployeeShiftService } from '../employee-shift/employee-shift.service';
 import { ProfessionService } from '../profession/profession.service';
@@ -21,6 +26,7 @@ export class EmployeeShiftManagementService {
   constructor(
     private readonly employeeShiftRepository: EmployeeShiftRepository,
     private readonly attendanceTypeService: AttendanceTypeService,
+    private readonly employeeProductService: EmployeeProductService,
     private readonly employeeService: EmployeeService,
     private readonly professionService: ProfessionService,
     private readonly employeeShiftService: EmployeeShiftService,
@@ -71,7 +77,13 @@ export class EmployeeShiftManagementService {
     };
   }
 
-  async updateEmployeeShift(dto: UpdateEmployeeShiftDto): Promise<ISuccess> {
+  async updateEmployeeShift(
+    dto: UpdateEmployeeShiftDto,
+    profile: IProfile,
+  ): Promise<ISuccess> {
+    // Получаем данные сотрудника, который сделал запрос
+    const { employeeId } = profile;
+
     // Получаем сущности
     const [employeeShift, shiftProfessionCode, attendanceType] =
       await Promise.all([
@@ -104,8 +116,29 @@ export class EmployeeShiftManagementService {
         employeeShift.shift.workshop.workshopCode,
         dto.shiftProfessionCode,
       );
+
+      // логика привязки рулонов упаковщика к смене упаковщика
+      // это те рулоны, у которых удалили связь со сменой,
+      // когда упаковщик пришел на работу
+      // и начал сканиировать и его отправили домой - мастер поставил нб
+      if (dto.shiftProfessionCode === EProfessionCode.PACKER) {
+        // логика добавления связей продукции сотрудника
+        await this.employeeProductService.bindUnboundProductsToShift(
+          employeeShift.employee.id,
+          employeeShift.id,
+        );
+      }
     } else {
       employeeShift.workplace = null;
+
+      if (dto.shiftProfessionCode === EProfessionCode.PACKER) {
+        // логика удаления связей продукции сотрудника,
+        // но связь 'продукция - сотрудник' остается,
+        // чтобы потом снова привязать
+        await this.employeeProductService.unbindProductsFromShift(
+          employeeShift.id,
+        );
+      }
     }
 
     // Сохранение изменений

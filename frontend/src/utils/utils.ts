@@ -49,6 +49,21 @@ export const formatDateForDayUI = (date: Date | string | null): string => {
   return `${day} ${monthNames[monthIndex]}`;
 };
 
+export const monthNamesShort = [
+  'янв',
+  'фев',
+  'мар',
+  'апр',
+  'май',
+  'июн',
+  'июл',
+  'авг',
+  'сен',
+  'окт',
+  'ноя',
+  'дек',
+];
+
 export const formatDayShortMonth = (date: Date | string | null): string => {
   if (date === null) {
     return '-';
@@ -62,21 +77,6 @@ export const formatDayShortMonth = (date: Date | string | null): string => {
   ) {
     return '';
   }
-
-  const monthNamesShort = [
-    'янв',
-    'фев',
-    'мар',
-    'апр',
-    'май',
-    'июн',
-    'июл',
-    'авг',
-    'сен',
-    'окт',
-    'ноя',
-    'дек',
-  ];
 
   const day = parsedDate.getDate();
   const monthIndex = parsedDate.getMonth();

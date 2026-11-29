@@ -23,7 +23,7 @@ export const Overlay = () => {
     isEmployeeShiftEditOpen,
     isEmployeeShiftDeleteOpen,
     isReportUpdateOpen,
-    isScanCardDeleteOpen,
+    isEmployeeProductDeleteOpen,
     isManualInputCreateOpen,
 
     setIsOverlayOpen,
@@ -40,7 +40,7 @@ export const Overlay = () => {
     setIsEmployeeShiftEditOpen,
     setIsEmployeeShiftDeleteOpen,
     setIsReportUpdateOpen,
-    setIsScanCardDeleteOpen,
+    setIsEmployeeProductDeleteOpen,
     setIsManualInputCreateOpen,
   } = useContext(LayerContext);
 
@@ -105,8 +105,8 @@ export const Overlay = () => {
       setIsReportUpdateOpen(false);
     }
 
-    if (isScanCardDeleteOpen) {
-      setIsScanCardDeleteOpen(false);
+    if (isEmployeeProductDeleteOpen) {
+      setIsEmployeeProductDeleteOpen(false);
     }
 
     if (isManualInputCreateOpen) {
@@ -135,7 +135,7 @@ export const Overlay = () => {
       setIsEmployeeShiftEditOpen(false);
       setIsEmployeeShiftDeleteOpen(false);
       setIsReportUpdateOpen(false);
-      setIsScanCardDeleteOpen(false);
+      setIsEmployeeProductDeleteOpen(false);
       setIsManualInputCreateOpen(false);
     }
   };

@@ -1,4 +1,4 @@
-import { DeleteResult, Repository } from 'typeorm';
+import { DeepPartial, DeleteResult, IsNull, Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -18,6 +18,7 @@ export class EmployeeProductRepository {
   }
 
   // 2. CRUD: Read (общие методы поиска)
+  // Pages: Scan, ManualInput
   async findAllByNumbers(
     heatNumber: number,
     partyNumber: number,
@@ -31,6 +32,80 @@ export class EmployeeProductRepository {
       },
       relations: ['actionType'],
     });
+  }
+
+  // Pages: Scan, ManualInput
+  // Все рулоны сотрудника, у которых сейчас есть связи со сменой
+  async findAllByEmployeeShiftId(
+    employeeShiftId: string,
+  ): Promise<EmployeeProduct[]> {
+    return this.employeeProductRepository.find({
+      where: {
+        employeeShift: { id: employeeShiftId },
+      },
+      relations: ['actionType'],
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+  }
+
+  // Pages: Scan, ManualInput
+  // Все рулоны сотрудника, у которых сейчас нет связи со сменой
+  async findAllUnboundByEmployeeId(
+    employeeId: string,
+  ): Promise<EmployeeProduct[]> {
+    return this.employeeProductRepository.find({
+      where: {
+        employee: { id: employeeId },
+        employeeShift: IsNull(),
+      },
+      relations: ['actionType'],
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+  }
+
+  // Отчет для бригадира: все рулоны смены за дату, код смены и бригаду
+  async findAllByShiftParams(
+    workshopId: string,
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<EmployeeProduct[]> {
+    return this.employeeProductRepository.find({
+      where: {
+        employeeShift: {
+          shift: {
+            workshop: { id: workshopId },
+            date: shiftDate,
+            shiftCode,
+            team: { teamNumber },
+          },
+        },
+      },
+      relations: [
+        'actionType',
+        'employee',
+        'employeeShift',
+        'employeeShift.employee',
+        'employeeShift.shiftProfession',
+      ],
+      order: {
+        heatNumber: 'ASC', // Плавка
+        partyNumber: 'ASC', // Партия
+        productNumber: 'ASC', // № рулона
+      },
+    });
+  }
+
+  // 3. CRUD: Update
+  // Pages: Scan, ManualInput
+  async save(
+    employeeProduct: DeepPartial<EmployeeProduct>, // DeepPartial - делает необязательными поля на любой глубине, включая связи
+  ): Promise<EmployeeProduct> {
+    return this.employeeProductRepository.save(employeeProduct);
   }
 
   // 4. CRUD: Delete

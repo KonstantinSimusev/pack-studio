@@ -14,11 +14,11 @@
   justify-content: center;
   align-items: center;
   height: 26px;
-  margin-top: clamp(0rem, -0.6897rem + 3.4483vw, 1.25rem);
-  margin-bottom: clamp(1.25rem, 0.5603rem + 3.4483vw, 2.5rem);
+  /* margin-top: clamp(0rem, -0.6897rem + 3.4483vw, 1.25rem); */
+  margin-bottom: 20px;
 }
 
 .button {
-  color: var(--color-button);
-  background-color: var(--bg-color-button);
+  color: rgba(0 0 0 / 0.8);
+  background-color: rgba(255 255 255 / 0.9);
 }

@@ -1,19 +1,21 @@
 import clsx from 'clsx';
 
-import { IScanCard } from '../../../utils/api.interfaces';
+import { ACTION_CODE } from '../../../utils/constants';
+import { IEmployeeProduct } from '../../../utils/api.interfaces';
+
 import { IconButton } from '../../ui/buttons/icon-button/icon-button';
 import { DeleteIcon } from '../../ui/icons/delete/delete';
 
-import styles from './scan-card.module.css';
+import styles from './employee-product-card.module.css';
 
 interface IProps {
   index: number;
-  card: IScanCard;
+  product: IEmployeeProduct;
   className?: string;
   onDelete: () => void;
 }
 
-export const ScanCard = ({ index, card, onDelete }: IProps) => {
+export const EmployeeProductCard = ({ index, product, onDelete }: IProps) => {
   return (
     <div className={styles.card}>
       <div className={styles.topContainer}>
@@ -21,10 +23,11 @@ export const ScanCard = ({ index, card, onDelete }: IProps) => {
           <span
             className={clsx(
               styles.index,
-              card.actionCode === 'pack' && styles.blue,
-              card.actionCode === 'fix' && styles.yellow,
-              card.actionCode === 'repack' && styles.red,
-              card.actionCode === 'case' && styles.yellow,
+              product.actionCode === ACTION_CODE.PACK && styles.blue,
+              product.actionCode === ACTION_CODE.REPACK && styles.red,
+              product.actionCode === ACTION_CODE.FIX && styles.yellow,
+              product.actionCode === ACTION_CODE.CASE && styles.yellow,
+              product.actionCode === ACTION_CODE.RAILWAY && styles.blue,
             )}
           >
             № {index}
@@ -39,15 +42,15 @@ export const ScanCard = ({ index, card, onDelete }: IProps) => {
       <div className={styles.info}>
         <div className={styles.row}>
           <span className={styles.title}>Плавка:</span>
-          <span className={styles.text}>{card.heatNumber}</span>
+          <span className={styles.text}>{product.heatNumber}</span>
         </div>
         <div className={styles.row}>
           <span className={styles.title}>Партия:</span>
-          <span className={styles.text}>{card.partyNumber}</span>
+          <span className={styles.text}>{product.partyNumber}</span>
         </div>
         <div className={styles.row}>
           <span className={styles.title}>Номер:</span>
-          <span className={styles.text}>{card.productNumber}</span>
+          <span className={styles.text}>{product.productNumber}</span>
         </div>
       </div>
     </div>

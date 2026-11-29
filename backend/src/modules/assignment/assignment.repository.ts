@@ -17,6 +17,7 @@ export class AssignmentRepository {
     return this.assignmentRepository.save(assignment);
   }
 
+  // 2. CRUD: Read (общие методы поиска)
   async findByEmployeeId(employeeId: string): Promise<Assignment | null> {
     return this.assignmentRepository.findOne({
       where: {
@@ -34,7 +35,7 @@ export class AssignmentRepository {
   }
 
   // 3. CRUD: Update
-  async save(assignment: Assignment): Promise<Assignment> {
+  async save(assignment: Partial<Assignment>): Promise<Assignment> {
     return this.assignmentRepository.save(assignment);
   }
 }

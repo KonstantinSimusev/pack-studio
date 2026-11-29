@@ -26,6 +26,6 @@ import { WorkshopModule } from '../workshop/workshop.module';
   ],
   controllers: [EmployeeProductManagementController],
   providers: [EmployeeProductManagementService],
-  exports: [],
+  exports: [EmployeeProductManagementService],
 })
 export class EmployeeProductManagementModule {}

@@ -22,6 +22,7 @@ export class EmployeeShiftRepository {
     return this.employeeShiftRepository.findOne({
       where: { id },
       relations: [
+        'employee',
         'shiftProfession',
         'attendanceType',
         'workplace',

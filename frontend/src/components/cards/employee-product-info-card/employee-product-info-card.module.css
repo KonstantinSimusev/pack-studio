@@ -1,9 +1,10 @@
 .summary {
+  position: relative;
+  left: -6px;
   display: flex;
   flex-direction: column;
   align-self: stretch;
-  width: 286px;
-  margin: 0 30px;
+  width: 330px;
   margin: 0 auto;
 }
 

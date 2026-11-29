@@ -17,7 +17,7 @@ export const HomePage = () => {
   const dispatch = useDispatch();
   const teams = useSelector(selectHomeTeams);
 
-  // Обновление данных 1 раз в сутки и приоткрытие вкладки браузера вновь
+  // Обновление данных при открытие вкладки браузера вновь
   useEffect(() => {
     dispatch(getHomeTeams());
 
