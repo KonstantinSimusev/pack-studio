@@ -31,6 +31,7 @@ export const ManualInputPage = () => {
   const {
     setIsOverlayOpen,
     setIsManualInputCreateOpen,
+    setIsRailwayCreateOpen,
     setSelectedActionCode,
   } = useContext(LayerContext);
 
@@ -70,9 +71,8 @@ export const ManualInputPage = () => {
   // открывает overlay и модалку с формой RAILWAY
   const handleOpenRailwayManualInput = (actionCode: string) => {
     setSelectedActionCode(actionCode);
-    // setIsOverlayOpen(true);
-    // setIsManualInputCreateOpen(true);
-    console.log('Форма с полем номера вагона')
+    setIsOverlayOpen(true);
+    setIsRailwayCreateOpen(true);
   };
 
   // Пока идёт загрузка — лоадер уже показан в App, здесь ничего не рисуем

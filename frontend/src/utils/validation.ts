@@ -645,6 +645,26 @@ export const validationRules: IValidationRules = {
       },
     ],
   },
+  railwayNumber: {
+    required: true,
+    validators: [
+      {
+        type: 'required',
+        pattern: /^.+$/,
+        message: 'Это поле обязательно',
+      },
+      {
+        type: 'number',
+        pattern: /^\d+$/,
+        message: 'Введите только цифры',
+      },
+      {
+        type: 'length',
+        pattern: /^.{4,10}$/,
+        message: 'Введите 4-10 символов',
+      },
+    ],
+  },
 };
 
 // Функция для валидации одного поля

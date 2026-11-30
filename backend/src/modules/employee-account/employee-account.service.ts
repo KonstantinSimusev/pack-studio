@@ -45,6 +45,9 @@ export class EmployeeAccountService {
       lastName: employee.lastName,
       firstName: employee.firstName,
       patronymic: employee.patronymic,
+      personalNumber: employee.personalNumber,
+      professionCode: employee.homeProfession.professionCode,
+      teamNumber: employee.homeTeam.teamNumber,
       login: newLogin,
       password: newPassword,
     };

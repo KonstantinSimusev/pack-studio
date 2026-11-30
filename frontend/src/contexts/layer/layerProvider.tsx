@@ -28,6 +28,7 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
   const [isReportUpdateOpen, setIsReportUpdateOpen] = useState(false);
   const [isEmployeeProductDeleteOpen, setIsEmployeeProductDeleteOpen] = useState(false);
   const [isManualInputCreateOpen, setIsManualInputCreateOpen] = useState(false);
+  const [isRailwayCreateOpen, setIsRailwayCreateOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [selectedActionCode, setSelectedActionCode] = useState('');
 
@@ -52,6 +53,7 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       isReportUpdateOpen,
       isEmployeeProductDeleteOpen,
       isManualInputCreateOpen,
+      isRailwayCreateOpen,
 
       selectedId,
       selectedActionCode,
@@ -74,6 +76,7 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       setIsReportUpdateOpen,
       setIsEmployeeProductDeleteOpen,
       setIsManualInputCreateOpen,
+      setIsRailwayCreateOpen,
 
       setSelectedId,
       setSelectedActionCode,
@@ -97,6 +100,7 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       isReportUpdateOpen,
       isEmployeeProductDeleteOpen,
       isManualInputCreateOpen,
+      isRailwayCreateOpen,
 
       selectedId,
       selectedActionCode,

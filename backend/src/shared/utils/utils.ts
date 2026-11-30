@@ -175,3 +175,14 @@ export const hasManager = (professionCode: string): boolean => {
 // Приводим дубль графика «2» к каноническому «2-А»
 export const normalizeScheduleCode = (code: EScheduleCode): EScheduleCode =>
   code === EScheduleCode.S_2 ? EScheduleCode.S_2A : code;
+
+// Функция для формата «Фамилия ИИ» (без точек)
+export const formatFioShort = (
+  lastName: string,
+  firstName: string,
+  patronymic: string,
+): string => {
+  const i1 = firstName.trim()[0].toUpperCase();
+  const i2 = patronymic.trim()[0].toUpperCase();
+  return `${lastName.trim()} ${i1}${i2}`;
+};

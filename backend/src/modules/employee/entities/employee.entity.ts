@@ -11,6 +11,7 @@ import {
 import { Account } from '../../account/entities/account.entity';
 import { Assignment } from '../../assignment/entities/assignment.entity';
 import { EmployeeProduct } from '../../employee-product/entities/employee-product.entity';
+import { EmployeeRailway } from '../../employee-railway/entities/employee-railway.entity';
 import { EmployeeShift } from '../../employee-shift/entities/employee-shift.entity';
 import { Profession } from '../../profession/entities/profession.entity';
 import { Schedule } from '../../schedule/entities/schedule.entity';
@@ -100,4 +101,11 @@ export class Employee {
     (employeeProduct) => employeeProduct.employee,
   )
   employeeProducts: EmployeeProduct[];
+
+  // Связь: один сотрудник — много записей вагонов
+  @OneToMany(
+    () => EmployeeRailway,
+    (employeeRailway) => employeeRailway.employee,
+  )
+  employeeRailways: EmployeeRailway[];
 }

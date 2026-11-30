@@ -79,6 +79,7 @@ import { AccountInfoForm } from '../components/forms/account-info-form/account-i
 import { EmployeeCreateForm } from '../components/forms/employee-create-form/employee-create-form';
 import { EmployeeDeleteForm } from '../components/forms/employee-delete-form/employee-delete-form';
 import { EmployeeEditForm } from '../components/forms/employee-edit-form/employee-edit-form';
+import { EmployeeRailwayCreateForm } from '../components/forms/employee-railway-create-form/employee-railway-create-form';
 import { EmployeeSearchForm } from '../components/forms/employee-search-form/employee-search-form';
 import { LoginForm } from '../components/forms/login-form/login-form';
 import { LogoutForm } from '../components/forms/loguot-form/logout-form';
@@ -111,6 +112,7 @@ const App = () => {
     isReportUpdateOpen,
     isEmployeeProductDeleteOpen,
     isManualInputCreateOpen,
+    isRailwayCreateOpen,
   } = useContext(LayerContext);
 
   const dispatch = useDispatch();
@@ -319,6 +321,12 @@ const App = () => {
       {isManualInputCreateOpen && (
         <Modal>
           <ManualInputCreateForm />
+        </Modal>
+      )}
+
+      {isRailwayCreateOpen && (
+        <Modal>
+          <EmployeeRailwayCreateForm />
         </Modal>
       )}
     </div>

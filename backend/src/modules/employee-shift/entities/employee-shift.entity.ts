@@ -10,6 +10,7 @@ import {
 import { AttendanceType } from '../../attendance-type/entities/attendance-type.entity';
 import { Employee } from '../../employee/entities/employee.entity';
 import { EmployeeProduct } from '../../employee-product/entities/employee-product.entity';
+import { EmployeeRailway } from '../../employee-railway/entities/employee-railway.entity';
 import { Profession } from '../../profession/entities/profession.entity';
 import { Shift } from '../../shift/entities/shift.entity';
 import { Workplace } from '../../work-place/entities/work-place.entity';
@@ -20,6 +21,15 @@ import { Workplace } from '../../work-place/entities/work-place.entity';
 export class EmployeeShift {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // Отработанное время в минутах
+  @Column({
+    name: 'minutes',
+    type: 'integer',
+    nullable: false,
+    default: 0,
+  })
+  minutes: number;
 
   // Отмеченная смена - после обновления
   @Column({
@@ -76,4 +86,13 @@ export class EmployeeShift {
     (employeeProduct) => employeeProduct.employeeShift,
   )
   employeeProducts: EmployeeProduct[];
+
+  // Связь: одна смена работника — много записей вагонов
+  // Вагон привязан к результату работы в конкретной смене работника.
+  // Удаление смены работника каскадно удаляет её записи
+  @OneToMany(
+    () => EmployeeRailway,
+    (employeeRailway) => employeeRailway.employeeShift,
+  )
+  employeeRailways: EmployeeRailway[];
 }

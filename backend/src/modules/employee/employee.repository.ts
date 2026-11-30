@@ -63,7 +63,7 @@ export class EmployeeRepository {
   async findByIdWithAccount(id: string): Promise<Employee | null> {
     return this.employeeRepository.findOne({
       where: { id },
-      relations: ['account'],
+      relations: ['account', 'homeProfession', 'homeTeam'],
     });
   }
 

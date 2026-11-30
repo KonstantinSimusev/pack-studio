@@ -1,6 +1,7 @@
 import { ConflictException, INestApplicationContext } from '@nestjs/common';
 
 import { IAccountInfo } from '../../shared/interfaces/api.interface';
+import { formatFioShort } from '../../shared/utils/utils';
 import { employees } from '../data/employees.data';
 import { EmployeeManagementService } from '../../modules/employee-management/employee-management.service';
 
@@ -33,11 +34,21 @@ export const seedEmployees = async (
 
   console.log(`Сотрудники созданы: ${accounts.length} записей`);
 
-  // ФИО + логин + одноразовый пароль — в терминал
-  console.table(
-    accounts.reduce<Record<number, IAccountInfo>>((acc, account, i) => {
-      acc[i + 1] = account;
-      return acc;
-    }, {}),
-  );
+  const tableData = accounts.reduce<Record<number, any>>((acc, account, i) => {
+    acc[i + 1] = {
+      ФИО: formatFioShort(
+        account.lastName,
+        account.firstName,
+        account.patronymic,
+      ),
+      'Личный №': account.personalNumber,
+      Профессия: account.professionCode,
+      '№ бр': account.teamNumber,
+      Логин: account.login,
+      Пароль: account.password,
+    };
+    return acc;
+  }, {});
+
+  console.table(tableData);
 };

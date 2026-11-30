@@ -25,6 +25,7 @@ export const Overlay = () => {
     isReportUpdateOpen,
     isEmployeeProductDeleteOpen,
     isManualInputCreateOpen,
+    isRailwayCreateOpen,
 
     setIsOverlayOpen,
     setIsMenuOpen,
@@ -42,6 +43,7 @@ export const Overlay = () => {
     setIsReportUpdateOpen,
     setIsEmployeeProductDeleteOpen,
     setIsManualInputCreateOpen,
+    setIsRailwayCreateOpen,
   } = useContext(LayerContext);
 
   useEscapeHandler(() => {
@@ -112,6 +114,10 @@ export const Overlay = () => {
     if (isManualInputCreateOpen) {
       setIsManualInputCreateOpen(false);
     }
+
+    if (isRailwayCreateOpen) {
+      setIsRailwayCreateOpen(false);
+    }
   });
 
   const handleClick = (event: React.MouseEvent) => {
@@ -137,6 +143,7 @@ export const Overlay = () => {
       setIsReportUpdateOpen(false);
       setIsEmployeeProductDeleteOpen(false);
       setIsManualInputCreateOpen(false);
+      setIsRailwayCreateOpen(false);
     }
   };
 

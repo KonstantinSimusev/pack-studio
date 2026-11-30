@@ -244,3 +244,7 @@ export interface ICreateEmployeeProduct {
   partyNumber: number;
   productNumber: number;
 }
+
+export interface IRailway {
+  railwayNumber: number;
+}

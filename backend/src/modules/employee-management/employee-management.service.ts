@@ -98,7 +98,7 @@ export class EmployeeManagementService {
       );
 
     // 3. Назначение — тоже со ссылкой на сотрудника
-    const assignment = await this.assignmentRepository.create({
+    await this.assignmentRepository.create({
       isActive: true,
       employee,
       currentWorkshop: workshop,
@@ -111,6 +111,9 @@ export class EmployeeManagementService {
       lastName: dto.lastName,
       firstName: dto.firstName,
       patronymic: dto.patronymic,
+      personalNumber: employee.personalNumber,
+      professionCode: employee.homeProfession.professionCode,
+      teamNumber: employee.homeTeam.teamNumber,
       login: account.login,
       password: initialPassword,
     };

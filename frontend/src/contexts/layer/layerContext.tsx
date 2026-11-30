@@ -19,6 +19,7 @@ interface ILayerContextValue {
   isReportUpdateOpen: boolean;
   isEmployeeProductDeleteOpen: boolean;
   isManualInputCreateOpen: boolean;
+  isRailwayCreateOpen: boolean;
 
   selectedId: string;
   selectedActionCode: string;
@@ -41,6 +42,7 @@ interface ILayerContextValue {
   setIsReportUpdateOpen: (value: boolean) => void;
   setIsEmployeeProductDeleteOpen: (value: boolean) => void;
   setIsManualInputCreateOpen: (value: boolean) => void;
+  setIsRailwayCreateOpen: (value: boolean) => void;
 
   setSelectedId: (value: string) => void;
   setSelectedActionCode: (value: string) => void;
@@ -65,6 +67,7 @@ export const LayerContext = createContext<ILayerContextValue>({
   isReportUpdateOpen: false,
   isEmployeeProductDeleteOpen: false,
   isManualInputCreateOpen: false,
+  isRailwayCreateOpen: false,
 
   selectedId: '',
   selectedActionCode: '',
@@ -87,6 +90,7 @@ export const LayerContext = createContext<ILayerContextValue>({
   setIsReportUpdateOpen: () => {},
   setIsEmployeeProductDeleteOpen: () => {},
   setIsManualInputCreateOpen: () => {},
+  setIsRailwayCreateOpen: () => {},
 
   setSelectedId: () => {},
   setSelectedActionCode: () => {},

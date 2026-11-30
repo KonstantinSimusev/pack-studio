@@ -88,6 +88,9 @@ export interface IAccountInfo {
   lastName: string;
   firstName: string;
   patronymic: string;
+  personalNumber: number;
+  professionCode: string;
+  teamNumber: number;
   login: string;
   password: string;
 }
