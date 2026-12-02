@@ -76,20 +76,21 @@ import { Modal } from '../components/ui/modal/modal';
 import { Overlay } from '../components/ui/overlay/overlay';
 
 import { AccountInfoForm } from '../components/forms/account-info-form/account-info-form';
+import { EmployeeAddForm } from '../components/forms/employee-add-form/employee-add-form';
 import { EmployeeCreateForm } from '../components/forms/employee-create-form/employee-create-form';
 import { EmployeeDeleteForm } from '../components/forms/employee-delete-form/employee-delete-form';
 import { EmployeeEditForm } from '../components/forms/employee-edit-form/employee-edit-form';
+import { EmployeeProductDeleteForm } from '../components/forms/employee-product-delete-form/employee-product-delete-form';
 import { EmployeeRailwayCreateForm } from '../components/forms/employee-railway-create-form/employee-railway-create-form';
+import { EmployeeRailwayDeleteForm } from '../components/forms/employee-railway-delete-form copy/employee-railway-delete-form';
 import { EmployeeSearchForm } from '../components/forms/employee-search-form/employee-search-form';
+import { EmployeeShiftDeleteForm } from '../components/forms/employee-shift-delete-form/employee-shift-delete-form';
+import { EmployeeShiftEditForm } from '../components/forms/employee-shift-edit-form/employee-shift-edit-form';
 import { LoginForm } from '../components/forms/login-form/login-form';
 import { LogoutForm } from '../components/forms/loguot-form/logout-form';
-import { PasswordUpdateForm } from '../components/forms/password-update-form/password-update-form';
-import { EmployeeAddForm } from '../components/forms/employee-add-form/employee-add-form';
-import { EmployeeShiftEditForm } from '../components/forms/employee-shift-edit-form/employee-shift-edit-form';
-import { EmployeeShiftDeleteForm } from '../components/forms/employee-shift-delete-form/employee-shift-delete-form';
 import { ManualInputCreateForm } from '../components/forms/manual-input-create-form/manual-input-create-form';
+import { PasswordUpdateForm } from '../components/forms/password-update-form/password-update-form';
 import { ReportUpdateForm } from '../components/forms/report-update-form/report-update-form';
-import { EmployeeProductDeleteForm } from '../components/forms/employee-product-delete-form/employee-product-delete-form';
 import { ShiftCreateForm } from '../components/forms/shift-create-form/shift-create-form';
 
 import styles from './app.module.css';
@@ -110,9 +111,10 @@ const App = () => {
     isEmployeeShiftEditOpen,
     isEmployeeShiftDeleteOpen,
     isReportUpdateOpen,
-    isEmployeeProductDeleteOpen,
     isManualInputCreateOpen,
-    isRailwayCreateOpen,
+    isEmployeeProductDeleteOpen,
+    isEmployeeRailwayCreateOpen,
+    isEmployeeRailwayDeleteOpen,
   } = useContext(LayerContext);
 
   const dispatch = useDispatch();
@@ -312,21 +314,27 @@ const App = () => {
         </Modal>
       )}
 
-      {isEmployeeProductDeleteOpen && (
-        <Modal>
-          <EmployeeProductDeleteForm />
-        </Modal>
-      )}
-
       {isManualInputCreateOpen && (
         <Modal>
           <ManualInputCreateForm />
         </Modal>
       )}
 
-      {isRailwayCreateOpen && (
+      {isEmployeeProductDeleteOpen && (
+        <Modal>
+          <EmployeeProductDeleteForm />
+        </Modal>
+      )}
+
+      {isEmployeeRailwayCreateOpen && (
         <Modal>
           <EmployeeRailwayCreateForm />
+        </Modal>
+      )}
+
+      {isEmployeeRailwayDeleteOpen && (
+        <Modal>
+          <EmployeeRailwayDeleteForm />
         </Modal>
       )}
     </div>

@@ -163,7 +163,7 @@ export class ShiftManagementService {
       team.id,
       schedule.id,
     );
-
+    
     // Проверяем последнюю смену на актуальность
     // Если смена старая, то выходим из метода - создаем новую смену
     if (!isRelevantShift(shift.date, shift.shiftCode)) {

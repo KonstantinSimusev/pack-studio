@@ -12,6 +12,7 @@ import { EmployeeAccountModule } from './modules/employee-account/employee-accou
 import { EmployeeManagementModule } from './modules/employee-management/employee-management.module';
 import { EmployeeProductManagementModule } from './modules/employee-product-management/employee-product-management.module';
 import { EmployeeProductModule } from './modules/employee-product/employee-product.module';
+import { EmployeeRailwayModule } from './modules/employee-railway/employee-railway.module';
 import { EmployeeShiftManagementModule } from './modules/employee-shift-management/employee-shift-management.module';
 import { EmployeeShiftModule } from './modules/employee-shift/employee-shift.module';
 import { ExcelModule } from './modules/excel/excel.module';
@@ -32,6 +33,7 @@ import { TeamManagementModule } from './modules/team-management/team-management.
     EmployeeManagementModule,
     EmployeeProductManagementModule,
     EmployeeProductModule,
+    EmployeeRailwayModule,
     EmployeeShiftManagementModule,
     EmployeeShiftModule,
     ExcelModule,

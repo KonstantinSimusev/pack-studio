@@ -26,9 +26,10 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
     useState(false);
 
   const [isReportUpdateOpen, setIsReportUpdateOpen] = useState(false);
-  const [isEmployeeProductDeleteOpen, setIsEmployeeProductDeleteOpen] = useState(false);
   const [isManualInputCreateOpen, setIsManualInputCreateOpen] = useState(false);
-  const [isRailwayCreateOpen, setIsRailwayCreateOpen] = useState(false);
+  const [isEmployeeProductDeleteOpen, setIsEmployeeProductDeleteOpen] = useState(false);
+  const [isEmployeeRailwayCreateOpen, setIsEmployeeRailwayCreateOpen] = useState(false);
+  const [isEmployeeRailwayDeleteOpen, setIsEmployeeRailwayDeleteOpen] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [selectedActionCode, setSelectedActionCode] = useState('');
 
@@ -51,9 +52,10 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       isEmployeeShiftEditOpen,
       isEmployeeShiftDeleteOpen,
       isReportUpdateOpen,
-      isEmployeeProductDeleteOpen,
       isManualInputCreateOpen,
-      isRailwayCreateOpen,
+      isEmployeeProductDeleteOpen,
+      isEmployeeRailwayCreateOpen,
+      isEmployeeRailwayDeleteOpen,
 
       selectedId,
       selectedActionCode,
@@ -74,9 +76,10 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       setIsEmployeeShiftEditOpen,
       setIsEmployeeShiftDeleteOpen,
       setIsReportUpdateOpen,
-      setIsEmployeeProductDeleteOpen,
       setIsManualInputCreateOpen,
-      setIsRailwayCreateOpen,
+      setIsEmployeeProductDeleteOpen,
+      setIsEmployeeRailwayCreateOpen,
+      setIsEmployeeRailwayDeleteOpen,
 
       setSelectedId,
       setSelectedActionCode,
@@ -98,9 +101,10 @@ export const LayerProvider = ({ children }: TLayerProviderProps) => {
       isEmployeeShiftEditOpen,
       isEmployeeShiftDeleteOpen,
       isReportUpdateOpen,
-      isEmployeeProductDeleteOpen,
       isManualInputCreateOpen,
-      isRailwayCreateOpen,
+      isEmployeeProductDeleteOpen,
+      isEmployeeRailwayCreateOpen,
+      isEmployeeRailwayDeleteOpen,
 
       selectedId,
       selectedActionCode,

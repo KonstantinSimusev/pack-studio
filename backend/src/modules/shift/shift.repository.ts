@@ -180,6 +180,7 @@ export class ShiftRepository {
         team: { id: teamId },
         schedule: { id: scheduleId },
       },
+      order: { date: 'DESC' },
       relations: [
         'workshop',
         'team',

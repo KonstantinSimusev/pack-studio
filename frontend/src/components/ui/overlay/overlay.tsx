@@ -23,9 +23,10 @@ export const Overlay = () => {
     isEmployeeShiftEditOpen,
     isEmployeeShiftDeleteOpen,
     isReportUpdateOpen,
-    isEmployeeProductDeleteOpen,
     isManualInputCreateOpen,
-    isRailwayCreateOpen,
+    isEmployeeProductDeleteOpen,
+    isEmployeeRailwayCreateOpen,
+    isEmployeeRailwayDeleteOpen,
 
     setIsOverlayOpen,
     setIsMenuOpen,
@@ -41,9 +42,10 @@ export const Overlay = () => {
     setIsEmployeeShiftEditOpen,
     setIsEmployeeShiftDeleteOpen,
     setIsReportUpdateOpen,
-    setIsEmployeeProductDeleteOpen,
     setIsManualInputCreateOpen,
-    setIsRailwayCreateOpen,
+    setIsEmployeeProductDeleteOpen,
+    setIsEmployeeRailwayCreateOpen,
+    setIsEmployeeRailwayDeleteOpen,
   } = useContext(LayerContext);
 
   useEscapeHandler(() => {
@@ -107,16 +109,20 @@ export const Overlay = () => {
       setIsReportUpdateOpen(false);
     }
 
-    if (isEmployeeProductDeleteOpen) {
-      setIsEmployeeProductDeleteOpen(false);
-    }
-
     if (isManualInputCreateOpen) {
       setIsManualInputCreateOpen(false);
     }
 
-    if (isRailwayCreateOpen) {
-      setIsRailwayCreateOpen(false);
+    if (isEmployeeProductDeleteOpen) {
+      setIsEmployeeProductDeleteOpen(false);
+    }
+
+    if (isEmployeeRailwayCreateOpen) {
+      setIsEmployeeRailwayCreateOpen(false);
+    }
+
+    if (isEmployeeRailwayDeleteOpen) {
+      setIsEmployeeRailwayDeleteOpen(false);
     }
   });
 
@@ -141,9 +147,10 @@ export const Overlay = () => {
       setIsEmployeeShiftEditOpen(false);
       setIsEmployeeShiftDeleteOpen(false);
       setIsReportUpdateOpen(false);
-      setIsEmployeeProductDeleteOpen(false);
       setIsManualInputCreateOpen(false);
-      setIsRailwayCreateOpen(false);
+      setIsEmployeeProductDeleteOpen(false);
+      setIsEmployeeRailwayCreateOpen(false);
+      setIsEmployeeRailwayDeleteOpen(false);
     }
   };
 

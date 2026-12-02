@@ -37,7 +37,7 @@ export class EmployeeProductService {
     );
 
     if (hasDuplicate) {
-      throw new ConflictException(`Рулон уже сохранён`);
+      throw new ConflictException('Рулон уже сохранён');
     }
   }
 

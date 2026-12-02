@@ -1,6 +1,8 @@
-import { useContext, 
-  // useEffect, 
-  useState } from 'react';
+import {
+  useContext,
+  // useEffect,
+  useState,
+} from 'react';
 
 import {
   validateField,
@@ -11,17 +13,17 @@ import {
 import { ACTION_LABELS } from '../../../utils/constants';
 import { LayerContext } from '../../../contexts/layer/layerContext';
 
-import { useDispatch, useSelector } from '../../../services/store';
+// import { useDispatch, useSelector } from '../../../services/store';
 
-import {
-  clearCreateEmployeeShift,
-  selectCreateEmployeeShiftError,
-} from '../../../services/slices/employee-shift/slice';
+// import {
+//   clearCreateEmployeeShift,
+//   selectCreateEmployeeShiftError,
+// } from '../../../services/slices/employee-shift/slice';
 
 import { Button } from '../../ui/buttons/button/button';
 import { Form } from '../../ui/form/form';
 import { TextInput } from '../../ui/inputs/text-input/text-input';
-import { ServerError } from '../../ui/server-error/server-error';
+// import { ServerError } from '../../ui/server-error/server-error';
 
 import styles from './employee-railway-create-form.module.css';
 
@@ -33,15 +35,15 @@ export const EmployeeRailwayCreateForm = () => {
   const {
     selectedActionCode,
     setIsOverlayOpen,
-    setIsRailwayCreateOpen
+    setIsEmployeeRailwayCreateOpen,
   } = useContext(LayerContext);
 
   // подпись строго по типам: Record полон, undefined здесь невозможен
-    const actionLabel: string = ACTION_LABELS[selectedActionCode];
+  const actionLabel: string = ACTION_LABELS[selectedActionCode];
 
-  const dispatch = useDispatch();
+  // const dispatch = useDispatch();
 
-  const serverError = useSelector(selectCreateEmployeeShiftError);
+  // const serverError = useSelector(selectCreateEmployeeShiftError);
 
   // Состояние для хранения значений полей формы
   const [formData, setFormData] = useState<IFormData>({
@@ -76,7 +78,7 @@ export const EmployeeRailwayCreateForm = () => {
     });
 
     // Очищаем ошибки с сервера
-    dispatch(clearCreateEmployeeShift());
+    // dispatch(clearCreateEmployeeShift());
   };
 
   // Обработчик потери фокуса для валидации
@@ -117,7 +119,7 @@ export const EmployeeRailwayCreateForm = () => {
     // await dispatch(getShiftById(selectedId)).unwrap();
     // dispatch(clearAddedEmployeeShiftId());
 
-    setIsRailwayCreateOpen(false);
+    setIsEmployeeRailwayCreateOpen(false);
     setIsOverlayOpen(false);
 
     setFormData({ railwayNumber: '' });
@@ -147,7 +149,7 @@ export const EmployeeRailwayCreateForm = () => {
       />
 
       <div className={styles.message}>
-        <ServerError text={serverError} />
+        {/* <ServerError text={serverError} /> */}
       </div>
 
       <Button

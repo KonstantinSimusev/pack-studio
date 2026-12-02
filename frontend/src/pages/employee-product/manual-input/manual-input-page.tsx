@@ -31,7 +31,7 @@ export const ManualInputPage = () => {
   const {
     setIsOverlayOpen,
     setIsManualInputCreateOpen,
-    setIsRailwayCreateOpen,
+    setIsEmployeeRailwayCreateOpen,
     setSelectedActionCode,
   } = useContext(LayerContext);
 
@@ -69,10 +69,10 @@ export const ManualInputPage = () => {
   };
 
   // открывает overlay и модалку с формой RAILWAY
-  const handleOpenRailwayManualInput = (actionCode: string) => {
+  const handleOpenEmployeeRailwayManualInput = (actionCode: string) => {
     setSelectedActionCode(actionCode);
     setIsOverlayOpen(true);
-    setIsRailwayCreateOpen(true);
+    setIsEmployeeRailwayCreateOpen(true);
   };
 
   // Пока идёт загрузка — лоадер уже показан в App, здесь ничего не рисуем
@@ -128,7 +128,9 @@ export const ManualInputPage = () => {
             <ScanButton
               actionCode={ACTION_CODE.RAILWAY}
               label={ACTION_LABELS[ACTION_CODE.RAILWAY]}
-              onAction={() => handleOpenRailwayManualInput(ACTION_CODE.RAILWAY)}
+              onAction={() =>
+                handleOpenEmployeeRailwayManualInput(ACTION_CODE.RAILWAY)
+              }
             />
 
             <ScanButton

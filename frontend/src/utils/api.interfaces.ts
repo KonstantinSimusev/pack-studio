@@ -245,6 +245,7 @@ export interface ICreateEmployeeProduct {
   productNumber: number;
 }
 
-export interface IRailway {
+export interface IEmployeeRailway {
+  id: string;
   railwayNumber: number;
 }

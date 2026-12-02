@@ -17,9 +17,10 @@ interface ILayerContextValue {
   isEmployeeShiftEditOpen: boolean;
   isEmployeeShiftDeleteOpen: boolean;
   isReportUpdateOpen: boolean;
-  isEmployeeProductDeleteOpen: boolean;
   isManualInputCreateOpen: boolean;
-  isRailwayCreateOpen: boolean;
+  isEmployeeProductDeleteOpen: boolean;
+  isEmployeeRailwayCreateOpen: boolean;
+  isEmployeeRailwayDeleteOpen: boolean;
 
   selectedId: string;
   selectedActionCode: string;
@@ -40,9 +41,10 @@ interface ILayerContextValue {
   setIsEmployeeShiftEditOpen: (value: boolean) => void;
   setIsEmployeeShiftDeleteOpen: (value: boolean) => void;
   setIsReportUpdateOpen: (value: boolean) => void;
-  setIsEmployeeProductDeleteOpen: (value: boolean) => void;
   setIsManualInputCreateOpen: (value: boolean) => void;
-  setIsRailwayCreateOpen: (value: boolean) => void;
+  setIsEmployeeProductDeleteOpen: (value: boolean) => void;
+  setIsEmployeeRailwayCreateOpen: (value: boolean) => void;
+  setIsEmployeeRailwayDeleteOpen: (value: boolean) => void;
 
   setSelectedId: (value: string) => void;
   setSelectedActionCode: (value: string) => void;
@@ -65,9 +67,10 @@ export const LayerContext = createContext<ILayerContextValue>({
   isEmployeeShiftEditOpen: false,
   isEmployeeShiftDeleteOpen: false,
   isReportUpdateOpen: false,
-  isEmployeeProductDeleteOpen: false,
   isManualInputCreateOpen: false,
-  isRailwayCreateOpen: false,
+  isEmployeeProductDeleteOpen: false,
+  isEmployeeRailwayCreateOpen: false,
+  isEmployeeRailwayDeleteOpen: false,
 
   selectedId: '',
   selectedActionCode: '',
@@ -90,7 +93,8 @@ export const LayerContext = createContext<ILayerContextValue>({
   setIsReportUpdateOpen: () => {},
   setIsEmployeeProductDeleteOpen: () => {},
   setIsManualInputCreateOpen: () => {},
-  setIsRailwayCreateOpen: () => {},
+  setIsEmployeeRailwayCreateOpen: () => {},
+  setIsEmployeeRailwayDeleteOpen: () => {},
 
   setSelectedId: () => {},
   setSelectedActionCode: () => {},

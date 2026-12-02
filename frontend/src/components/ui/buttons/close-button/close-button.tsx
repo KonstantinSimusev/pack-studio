@@ -28,9 +28,10 @@ export const CloseButton = ({ className }: IProps) => {
     setIsEmployeeShiftEditOpen,
     setIsEmployeeShiftDeleteOpen,
     setIsReportUpdateOpen,
-    setIsEmployeeProductDeleteOpen,
     setIsManualInputCreateOpen,
-    setIsRailwayCreateOpen,
+    setIsEmployeeProductDeleteOpen,
+    setIsEmployeeRailwayCreateOpen,
+    setIsEmployeeRailwayDeleteOpen,
   } = useContext(LayerContext);
 
   const handleClick = () => {
@@ -52,9 +53,10 @@ export const CloseButton = ({ className }: IProps) => {
     setIsEmployeeShiftEditOpen(false);
     setIsEmployeeShiftDeleteOpen(false);
     setIsReportUpdateOpen(false);
-    setIsEmployeeProductDeleteOpen(false);
     setIsManualInputCreateOpen(false);
-    setIsRailwayCreateOpen(false);
+    setIsEmployeeProductDeleteOpen(false);
+    setIsEmployeeRailwayCreateOpen(false);
+    setIsEmployeeRailwayDeleteOpen(false);
   };
 
   return (
