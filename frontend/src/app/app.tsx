@@ -53,6 +53,12 @@ import {
   selectIsGetEmployeeProductsLoading,
 } from '../services/slices/employee-product/slice';
 
+import {
+  selectIsCreateEmployeeRailwayLoading,
+  selectIsGetEmployeeRailwaysLoading,
+  selectIsDeleteEmployeeRailwayLoading,
+} from '../services/slices/employee-railway/slice';
+
 import { ArchivePage } from '../pages/employee-product/archive/archive-page';
 import { DefaultPage } from '../pages/default/default-page';
 import { HomePage } from '../pages/home/home-page';
@@ -173,6 +179,18 @@ const App = () => {
     selectIsProductsReportDownloading,
   );
 
+  const isCreateEmployeeRailwayLoading = useSelector(
+    selectIsCreateEmployeeRailwayLoading,
+  );
+
+  const isGetEmployeeRailwaysLoading = useSelector(
+    selectIsGetEmployeeRailwaysLoading,
+  );
+
+  const isDeleteEmployeeRailwayLoading = useSelector(
+    selectIsDeleteEmployeeRailwayLoading,
+  );
+
   const isLoading =
     isAuthLoading ||
     isUpdateAccountLoading ||
@@ -195,7 +213,10 @@ const App = () => {
     isCreateEmployeeProductLoading ||
     isGetEmployeeProductsLoading ||
     isDeleteEmployeeProductLoading ||
-    isProductsReportDownloading;
+    isProductsReportDownloading ||
+    isCreateEmployeeRailwayLoading ||
+    isGetEmployeeRailwaysLoading ||
+    isDeleteEmployeeRailwayLoading;
 
   // Применяем задержку ТОЛЬКО к показу блокирующего слоя
   const showBlocker = useLoaderWithDelay(isLoading, 300, 300);

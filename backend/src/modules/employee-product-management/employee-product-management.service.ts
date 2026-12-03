@@ -147,15 +147,11 @@ export class EmployeeProductManagementService {
 
     // Проверяем последнюю смену на актуальность
     // Если смена старая или работника нет на работе, то выходим из метода
-    if (!isRelevantShift(shift.date, shift.shiftCode)) {
+    if (
+      !isRelevantShift(shift.date, shift.shiftCode) ||
+      !employeeShift.workplace
+    ) {
       throw new ConflictException('Доступ закрыт');
-    }
-
-    // Проверяем выбранное рабочее место мастером в табеле
-    if (!employeeShift.workplace) {
-      throw new ConflictException(
-        `У сотрудника ${employeeId} не назначено рабочее место`,
-      );
     }
 
     const employeeProducts =

@@ -192,6 +192,29 @@ export class ShiftRepository {
     });
   }
 
+  // ManualInput Page
+  async findLastWithEmployeeRailways(
+    workshopId: string,
+    teamId: string,
+    scheduleId: string,
+  ): Promise<Shift | null> {
+    return await this.shiftRepository.findOne({
+      where: {
+        workshop: { id: workshopId },
+        team: { id: teamId },
+        schedule: { id: scheduleId },
+      },
+      order: { date: 'DESC' },
+      relations: [
+        'workshop',
+        'team',
+        'schedule',
+        'employeeShifts.employee',
+        'employeeShifts.workplace',
+      ],
+    });
+  }
+
   async countByProfile(
     date: Date,
     shiftCode: number,

@@ -249,3 +249,7 @@ export interface IEmployeeRailway {
   id: string;
   railwayNumber: number;
 }
+
+export interface ICreateEmployeeRailway {
+  railwayNumber: number;
+}

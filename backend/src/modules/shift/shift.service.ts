@@ -154,6 +154,25 @@ export class ShiftService {
     return shift;
   }
 
+  // ManualInput Page
+  async getLastShiftWithEmployeeRailways(
+    workshopId: string,
+    teamId: string,
+    scheduleId: string,
+  ): Promise<Shift> {
+    const shift = await this.shiftRepository.findLastWithEmployeeRailways(
+      workshopId,
+      teamId,
+      scheduleId,
+    );
+
+    if (!shift) {
+      throw new NotFoundException('Смена не создана');
+    }
+
+    return shift;
+  }
+
   private mapShiftToReportData(shift: Shift): IReportData {
     // count по areaCode в рамках каждого типа
     const countsByType = new Map<string, Map<string, number>>();

@@ -9,7 +9,9 @@ import {
 import { LayerContext } from '../../../contexts/layer/layerContext';
 
 import { useDispatch, useSelector } from '../../../services/store';
+
 import { getEmployeeProducts } from '../../../services/slices/employee-product/actions';
+import { getEmployeeRailways } from '../../../services/slices/employee-railway/actions';
 
 import { selectProfile } from '../../../services/slices/auth/slice';
 
@@ -21,11 +23,21 @@ import {
   selectIsEmployeeProductsLoaded,
 } from '../../../services/slices/employee-product/slice';
 
+import {
+  clearCreateEmployeeRailwayError,
+  clearEmployeeRailways,
+  selectEmployeeRailways,
+  selectGetEmployeeRailwaysError,
+  selectIsEmployeeRailwaysLoaded,
+} from '../../../services/slices/employee-railway/slice';
+
 import { EmployeeProductInfoCard } from '../../../components/cards/employee-product-info-card/employee-product-info-card';
 import { EmployeeProductList } from '../../../components/lists/employee-product-list/employee-product-list';
+import { EmployeeRailwayList } from '../../../components/lists/employee-railway-list/employee-railway-list';
 import { ScanButton } from '../../../components/ui/buttons/scan-button/scan-button';
 
 import styles from './manual-input-page.module.css';
+import { EmployeeRailwayInfoCard } from '../../../components/cards/employee-railway-info-card/employee-railway-info-card';
 
 export const ManualInputPage = () => {
   const {
@@ -38,17 +50,29 @@ export const ManualInputPage = () => {
   const dispatch = useDispatch();
   const profile = useSelector(selectProfile);
   const employeeProducts = useSelector(selectEmployeeProducts);
-  const isLoaded = useSelector(selectIsEmployeeProductsLoaded);
-  const isNoAccess = useSelector(selectGetEmployeeProductsError);
+  const isEmployeeProductsLoaded = useSelector(selectIsEmployeeProductsLoaded);
+
+  const isEmployeeProductsNoAccess = useSelector(
+    selectGetEmployeeProductsError,
+  );
+
+  const employeeRailways = useSelector(selectEmployeeRailways);
+  const isEmployeeRailwaysLoaded = useSelector(selectIsEmployeeRailwaysLoaded);
+
+  const isEmployeeRailwaysNoAccess = useSelector(
+    selectGetEmployeeRailwaysError,
+  );
 
   // Обновление данных при открытии вкладки браузера вновь
   useEffect(() => {
     dispatch(getEmployeeProducts());
+    dispatch(getEmployeeRailways());
 
     // Мгновенное обновление при возврате на вкладку
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         dispatch(getEmployeeProducts());
+        dispatch(getEmployeeRailways());
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
@@ -58,6 +82,9 @@ export const ManualInputPage = () => {
       document.removeEventListener('visibilitychange', handleVisibility);
       dispatch(clearEmployeeProducts());
       dispatch(clearCreateEmployeeProductError());
+
+      dispatch(clearEmployeeRailways());
+      dispatch(clearCreateEmployeeRailwayError());
     };
   }, []);
 
@@ -76,12 +103,20 @@ export const ManualInputPage = () => {
   };
 
   // Пока идёт загрузка — лоадер уже показан в App, здесь ничего не рисуем
-  if (!isLoaded) {
+  if (!isEmployeeProductsLoaded || !isEmployeeRailwaysLoaded) {
     return null;
   }
 
-  if (isNoAccess) {
-    return <div className={styles.isNoAccess}>{isNoAccess}</div>;
+  if (isEmployeeProductsNoAccess) {
+    return (
+      <div className={styles.isNoAccess}>{isEmployeeProductsNoAccess}</div>
+    );
+  }
+
+  if (isEmployeeRailwaysNoAccess) {
+    return (
+      <div className={styles.isNoAccess}>{isEmployeeRailwaysNoAccess}</div>
+    );
   }
 
   if (!profile) {
@@ -142,7 +177,12 @@ export const ManualInputPage = () => {
         )}
       </div>
 
-      <EmployeeProductInfoCard list={employeeProducts ?? []} />
+      <div>
+        <EmployeeRailwayInfoCard list={employeeRailways ?? []} />
+        <EmployeeProductInfoCard list={employeeProducts ?? []} />
+      </div>
+
+      <EmployeeRailwayList list={employeeRailways ?? []} />
       <EmployeeProductList list={employeeProducts ?? []} />
     </div>
   );

@@ -26,7 +26,7 @@ export class EmployeeRailwayRepository {
   }
 
   // Pages: Scan, ManualInput
-  // Все рулоны сотрудника, у которых сейчас есть связи со сменой
+  // Все вагоны сотрудника, у которых сейчас есть связи со сменой
   async findAllByEmployeeShiftId(
     employeeShiftId: string,
   ): Promise<EmployeeRailway[]> {
@@ -40,7 +40,7 @@ export class EmployeeRailwayRepository {
     });
   }
 
-  // Отчет для бригадира: все рулоны смены за дату, код смены и бригаду
+  // Отчет для бригадира: все вагоны смены за дату, код смены и бригаду
   async findAllByShift(
     workshopId: string,
     shiftDate: Date,

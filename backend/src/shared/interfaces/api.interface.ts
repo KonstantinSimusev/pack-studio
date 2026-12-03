@@ -290,3 +290,8 @@ export interface IEmployeeProductReport {
   actionCode: string;
   actionName: string;
 }
+
+export interface IEmployeeRailway {
+  id: string;
+  railwayNumber: number;
+}

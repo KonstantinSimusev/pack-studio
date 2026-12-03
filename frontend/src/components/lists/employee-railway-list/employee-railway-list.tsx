@@ -1,13 +1,13 @@
 import { useContext } from 'react';
 
-import { IEmployeeProduct } from '../../../utils/api.interfaces';
+import { IEmployeeRailway } from '../../../utils/api.interfaces';
 import { LayerContext } from '../../../contexts/layer/layerContext';
-import { EmployeeProductCard } from '../../cards/employee-product-card/employee-product-card';
+import { EmployeeRailwayCard } from '../../cards/employee-railway-card/employee-railway-card';
 
 import styles from './employee-railway-list.module.css';
 
 interface IProps {
-  list: IEmployeeProduct[];
+  list: IEmployeeRailway[];
 }
 
 export const EmployeeRailwayList = ({ list }: IProps) => {
@@ -24,16 +24,19 @@ export const EmployeeRailwayList = ({ list }: IProps) => {
   };
 
   return (
-    <ul className={styles.productList}>
-      {list.map((item, index) => (
-        <li key={item.id} className={styles.product}>
-          <EmployeeProductCard
-            index={list.length - index}
-            product={item}
-            onDelete={() => onDelete(item.id)}
-          />
-        </li>
-      ))}
-    </ul>
+    <div className={styles.container}>
+      <h2 className={styles.title}>Вагоны</h2>
+      <ul className={styles.list}>
+        {list.map((item, index) => (
+          <li key={item.id} className={styles.product}>
+            <EmployeeRailwayCard
+              index={list.length - index}
+              item={item}
+              onDelete={() => onDelete(item.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };

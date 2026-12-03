@@ -9,14 +9,14 @@ import styles from './employee-railway-card.module.css';
 
 interface IProps {
   index: number;
-  employeeRailway: IEmployeeRailway;
+  item: IEmployeeRailway;
   className?: string;
   onDelete: () => void;
 }
 
 export const EmployeeRailwayCard = ({
   index,
-  employeeRailway,
+  item,
   onDelete,
 }: IProps) => {
   return (
@@ -34,7 +34,7 @@ export const EmployeeRailwayCard = ({
       <div className={styles.info}>
         <div className={styles.row}>
           <span className={styles.title}>Номер вагона:</span>
-          <span className={styles.text}>{employeeRailway.railwayNumber}</span>
+          <span className={styles.text}>{item.railwayNumber}</span>
         </div>
       </div>
     </div>

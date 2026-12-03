@@ -1,44 +1,44 @@
 import { useContext, useEffect } from 'react';
 
 import { LayerContext } from '../../../contexts/layer/layerContext';
-// import { useDispatch, useSelector } from '../../../services/store';
+import { useDispatch, useSelector } from '../../../services/store';
 
-// import {
-//   deleteEmployeeProduct,
-//   getEmployeeProducts,
-// } from '../../../services/slices/employee-product/actions';
+import {
+  deleteEmployeeRailway,
+  getEmployeeRailways,
+} from '../../../services/slices/employee-railway/actions';
 
-// import {
-//   clearDeleteEmployeeProductError,
-//   selectDeleteEmployeeProductError,
-// } from '../../../services/slices/employee-product/slice';
+import {
+  clearDeleteEmployeeRailwayError,
+  selectDeleteEmployeeRailwayError,
+} from '../../../services/slices/employee-railway/slice';
 
 import { Button } from '../../ui/buttons/button/button';
 import { Form } from '../../ui/form/form';
-// import { ServerError } from '../../ui/server-error/server-error';
+import { ServerError } from '../../ui/server-error/server-error';
 
 import styles from './employee-railway-delete-form.module.css';
 
 export const EmployeeRailwayDeleteForm = () => {
   const {
-    // selectedId,
+    selectedId,
     isEmployeeRailwayDeleteOpen,
     setIsOverlayOpen,
     setIsEmployeeRailwayDeleteOpen,
   } = useContext(LayerContext);
 
-  // const dispatch = useDispatch();
-  // const serverError = useSelector(selectDeleteEmployeeProductError);
+  const dispatch = useDispatch();
+  const serverError = useSelector(selectDeleteEmployeeRailwayError);
 
   useEffect(() => {
     if (isEmployeeRailwayDeleteOpen) {
-      // dispatch(clearDeleteEmployeeProductError());
+      dispatch(clearDeleteEmployeeRailwayError());
     }
   }, [isEmployeeRailwayDeleteOpen]);
 
   const handleDeleteClick = async () => {
-    // await dispatch(deleteEmployeeProduct(selectedId)).unwrap();
-    // await dispatch(getEmployeeProducts()).unwrap();
+    await dispatch(deleteEmployeeRailway(selectedId)).unwrap();
+    await dispatch(getEmployeeRailways()).unwrap();
 
     // Очищаем состояние оверлеев и модальных окон
     setIsOverlayOpen(false);
@@ -53,7 +53,7 @@ export const EmployeeRailwayDeleteForm = () => {
   return (
     <Form title='Удалить вагон?' className={styles.title}>
       <div className={styles.message}>
-        {/* <ServerError text={serverError} /> */}
+        <ServerError text={serverError} />
       </div>
 
       <div className={styles.buttons__wrapper}>

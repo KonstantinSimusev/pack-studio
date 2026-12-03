@@ -58,7 +58,7 @@ export const ReportUpdateForm = () => {
 
   // Состояние для хранения значений полей формы
   const [formData, setFormData] = useState<IFormData>({
-    count: String(report.count),
+    count: '',
   });
 
   // Состояние для хранения ошибок валидации

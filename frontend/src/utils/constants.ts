@@ -13,7 +13,7 @@ export const SUMMARY_ITEMS_CONFIG = [
   { actionCode: ACTION_CODE.REPACK, label: 'Переупаковано рулонов' },
   { actionCode: ACTION_CODE.FIX, label: 'Припаковано поддонов' },
   { actionCode: ACTION_CODE.CASE, label: 'Установлено чехлов' },
-  { actionCode: ACTION_CODE.RAILWAY, label: 'Раскреплено вагонов' },
+  // { actionCode: ACTION_CODE.RAILWAY, label: 'Раскреплено вагонов' },
 ];
 
 // полный словарь «код → подпись»: доступ всегда возвращает string
