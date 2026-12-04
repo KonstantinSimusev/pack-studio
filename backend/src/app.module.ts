@@ -12,7 +12,7 @@ import { EmployeeAccountModule } from './modules/employee-account/employee-accou
 import { EmployeeManagementModule } from './modules/employee-management/employee-management.module';
 import { EmployeeProductManagementModule } from './modules/employee-product-management/employee-product-management.module';
 import { EmployeeProductModule } from './modules/employee-product/employee-product.module';
-import { EmployeeRailwayManagementModule } from './modules/employee-raylway-management/employee-railway-management.module';
+import { EmployeeRailwayManagementModule } from './modules/employee-railway-management/employee-railway-management.module';
 import { EmployeeRailwayModule } from './modules/employee-railway/employee-railway.module';
 import { EmployeeShiftManagementModule } from './modules/employee-shift-management/employee-shift-management.module';
 import { EmployeeShiftModule } from './modules/employee-shift/employee-shift.module';
