@@ -24,19 +24,16 @@ export const EmployeeRailwayList = ({ list }: IProps) => {
   };
 
   return (
-    <div className={styles.container}>
-      <h2 className={styles.title}>Вагоны</h2>
-      <ul className={styles.list}>
-        {list.map((item, index) => (
-          <li key={item.id} className={styles.product}>
-            <EmployeeRailwayCard
-              index={list.length - index}
-              item={item}
-              onDelete={() => onDelete(item.id)}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className={styles.list}>
+      {list.map((item, index) => (
+        <li key={item.id} className={styles.product}>
+          <EmployeeRailwayCard
+            index={list.length - index}
+            item={item}
+            onDelete={() => onDelete(item.id)}
+          />
+        </li>
+      ))}
+    </ul>
   );
 };

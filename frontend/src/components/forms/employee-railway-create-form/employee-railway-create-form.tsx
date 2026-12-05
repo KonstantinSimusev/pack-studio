@@ -144,11 +144,7 @@ export const EmployeeRailwayCreateForm = () => {
     Object.values(errors).some(Boolean) || !formData.railwayNumber;
 
   return (
-    <Form
-      title={actionLabel}
-      onSubmit={handleSubmit}
-      className={styles.container}
-    >
+    <Form title={actionLabel} onSubmit={handleSubmit}>
       <TextInput
         type='text'
         name='railwayNumber'

@@ -144,11 +144,7 @@ export const ShiftCreateForm = () => {
     !formData.shiftCode;
 
   return (
-    <Form
-      title='Новая смена'
-      onSubmit={handleSubmit}
-      className={styles.container}
-    >
+    <Form title='Новая смена' onSubmit={handleSubmit}>
       <SelectInput
         name='date'
         value={formData.date}

@@ -1,26 +1,14 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .input {
-  margin: 30px 0 0;
-}
-
-.document {
-  margin: 20px 0;
-  text-align: center;
+  margin-top: 22px;
 }
 
 .message {
-  position: relative; /* Создаём контекст для абсолютного позиционирования */
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 26px;
-  margin-top: clamp(0rem, -0.6897rem + 3.4483vw, 1.25rem);
-  margin-bottom: clamp(1.25rem, 0.5603rem + 3.4483vw, 2.5rem);
+  height: 20px;
+  margin-bottom: 6px;
 }
 
 .button {

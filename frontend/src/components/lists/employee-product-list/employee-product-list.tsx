@@ -24,19 +24,16 @@ export const EmployeeProductList = ({ list }: IProps) => {
   };
 
   return (
-    <div className={styles.container}>
-      <h2 className={styles.title}>Рулоны</h2>
-      <ul className={styles.list}>
-        {list.map((item, index) => (
-          <li key={item.id} className={styles.product}>
-            <EmployeeProductCard
-              index={list.length - index}
-              product={item}
-              onDelete={() => onDelete(item.id)}
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className={styles.list}>
+      {list.map((item, index) => (
+        <li key={item.id} className={styles.product}>
+          <EmployeeProductCard
+            index={list.length - index}
+            product={item}
+            onDelete={() => onDelete(item.id)}
+          />
+        </li>
+      ))}
+    </ul>
   );
 };

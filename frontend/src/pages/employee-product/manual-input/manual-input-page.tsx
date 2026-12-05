@@ -33,11 +33,11 @@ import {
 
 import { EmployeeProductInfoCard } from '../../../components/cards/employee-product-info-card/employee-product-info-card';
 import { EmployeeProductList } from '../../../components/lists/employee-product-list/employee-product-list';
+import { EmployeeRailwayInfoCard } from '../../../components/cards/employee-railway-info-card/employee-railway-info-card';
 import { EmployeeRailwayList } from '../../../components/lists/employee-railway-list/employee-railway-list';
 import { ScanButton } from '../../../components/ui/buttons/scan-button/scan-button';
 
 import styles from './manual-input-page.module.css';
-import { EmployeeRailwayInfoCard } from '../../../components/cards/employee-railway-info-card/employee-railway-info-card';
 
 export const ManualInputPage = () => {
   const {
@@ -178,12 +178,22 @@ export const ManualInputPage = () => {
       </div>
 
       <div>
-        <EmployeeRailwayInfoCard list={employeeRailways ?? []} />
-        <EmployeeProductInfoCard list={employeeProducts ?? []} />
+        {employeeRailways && employeeRailways.length > 0 && (
+          <EmployeeRailwayInfoCard list={employeeRailways} />
+        )}
+
+        {employeeProducts && employeeProducts.length > 0 && (
+          <EmployeeProductInfoCard list={employeeProducts} />
+        )}
       </div>
 
-      <EmployeeRailwayList list={employeeRailways ?? []} />
-      <EmployeeProductList list={employeeProducts ?? []} />
+      {employeeRailways && employeeRailways.length > 0 && (
+        <EmployeeRailwayList list={employeeRailways} />
+      )}
+
+      {employeeProducts && employeeProducts.length > 0 && (
+        <EmployeeProductList list={employeeProducts} />
+      )}
     </div>
   );
 };

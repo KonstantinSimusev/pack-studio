@@ -179,11 +179,12 @@ export const EmployeeShiftEditForm = () => {
     (formData.attendanceCode !== ATTENDANCE_TYPE.Y &&
       formData.workplaceName !== '');
 
+  const initials = `${employee.firstName[0] ?? ''}${employee.patronymic[0] ?? ''}`.toUpperCase();
+
   return (
     <Form
-      title={`${employee.lastName} ${employee.firstName} ${employee.patronymic}`}
+      title={`${employee.lastName} ${initials}`}
       onSubmit={handleSubmit}
-      className={styles.container}
     >
       <SelectInput
         name='shiftProfessionCode'

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class InitMigration1796035395217 implements MigrationInterface {
-    name = 'InitMigration1796035395217'
+export class InitMigration1796454438027 implements MigrationInterface {
+    name = 'InitMigration1796454438027'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE "pack_studio_schema"."accounts" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "login" character varying(255) NOT NULL, "hashed_password" character varying(512) NOT NULL, "hashed_refresh_token" character varying(512), "employee_id" uuid NOT NULL, CONSTRAINT "UQ_2b995c673f59534efe164ced42d" UNIQUE ("login"), CONSTRAINT "REL_58a822e2173fc944aa584d1ee4" UNIQUE ("employee_id"), CONSTRAINT "PK_5a7a02c20412299d198e097a8fe" PRIMARY KEY ("id"))`);

@@ -1,24 +1,17 @@
-.container {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .input {
-  margin-top: 30px;
+  margin-top: 22px;
 }
 
 .message {
-  position: relative; /* Создаём контекст для абсолютного позиционирования */
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 26px;
-  /* margin-top: clamp(0rem, -0.6897rem + 3.4483vw, 1.25rem); */
-  margin-bottom: 20px;
+  height: 20px;
+  margin-bottom: 6px;
 }
 
 .button {
-  color: rgba(0 0 0 / 0.8);
-  background-color: rgba(255 255 255 / 0.9);
+  color: var(--color-button);
+  background-color: var(--bg-color-button);
 }

@@ -122,11 +122,7 @@ export const EmployeeSearchForm = () => {
     Object.values(errors).some(Boolean) || !formData.personalNumber;
 
   return (
-    <Form
-      title='Поиск работника'
-      onSubmit={handleSubmit}
-      className={styles.container}
-    >
+    <Form title='Поиск работника' onSubmit={handleSubmit}>
       <TextInput
         type='text'
         name='personalNumber'

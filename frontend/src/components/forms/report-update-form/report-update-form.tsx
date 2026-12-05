@@ -143,7 +143,6 @@ export const ReportUpdateForm = () => {
     <Form
       title={report.areaName}
       onSubmit={handleSubmit}
-      className={styles.container}
     >
       <TextInput
         type='count'

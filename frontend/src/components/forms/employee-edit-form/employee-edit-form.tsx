@@ -224,11 +224,7 @@ export const EmployeeEditForm = () => {
     !formData.homeScheduleCode;
 
   return (
-    <Form
-      title='Текущее назначение'
-      onSubmit={handleSubmit}
-      className={styles.container}
-    >
+    <Form title='Текущее назначение' onSubmit={handleSubmit}>
       <SelectInput
         name='currentWorkshopCode'
         value={formData.currentWorkshopCode}

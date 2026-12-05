@@ -32,9 +32,22 @@ export const seedEmployees = async (
     }
   }
 
-  console.log(`Сотрудники созданы: ${accounts.length} записей`);
+  // Сортировка: бригада (1 → 5) → профессия (алфавит) → ФИО (алфавит)
+  const sorted = [...accounts].sort((a, b) => {
+    if (a.teamNumber !== b.teamNumber) {
+      return a.teamNumber - b.teamNumber;
+    }
+    if (a.professionCode !== b.professionCode) {
+      return a.professionCode.localeCompare(b.professionCode);
+    }
+    return [a.lastName, a.firstName, a.patronymic]
+      .join(' ')
+      .localeCompare([b.lastName, b.firstName, b.patronymic].join(' '), 'ru');
+  });
 
-  const tableData = accounts.reduce<Record<number, any>>((acc, account, i) => {
+  console.log(`Сотрудники созданы: ${sorted.length} записей`);
+
+  const tableData = sorted.reduce<Record<number, any>>((acc, account, i) => {
     acc[i + 1] = {
       ФИО: formatFioShort(
         account.lastName,

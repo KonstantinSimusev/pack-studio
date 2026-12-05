@@ -120,7 +120,7 @@ export const ScanPage = () => {
   return (
     <div className={styles.container}>
       {scannerOpen ? (
-        <>
+        <div className={styles.scannerWrapper}>
           <LazyScanner onScan={handleQrScanned} />
 
           <div className={styles.message}>
@@ -136,7 +136,7 @@ export const ScanPage = () => {
           >
             Закрыть
           </Button>
-        </>
+        </div>
       ) : (
         <>
           <div className={styles.buttons}>
@@ -181,8 +181,13 @@ export const ScanPage = () => {
             )}
           </div>
 
-          <EmployeeProductInfoCard list={employeeProducts ?? []} />
-          <EmployeeProductList list={employeeProducts ?? []} />
+          {employeeProducts && employeeProducts.length > 0 && (
+            <EmployeeProductInfoCard list={employeeProducts} />
+          )}
+
+          {employeeProducts && employeeProducts.length > 0 && (
+            <EmployeeProductList list={employeeProducts} />
+          )}
         </>
       )}
     </div>

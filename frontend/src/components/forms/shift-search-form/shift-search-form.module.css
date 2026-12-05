@@ -2,20 +2,19 @@
   display: flex;
   flex-direction: column;
   width: 300px;
-  gap: 20px;
 }
 
 .input {
-  margin-top: 10px;
+  margin-top: 22px;
 }
 
 .message {
-  position: relative; /* Создаём контекст для абсолютного позиционирования */
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 26px;
-  margin-bottom: 20px;
+  height: 20px;
+  margin-bottom: 6px;
 }
 
 .button {
