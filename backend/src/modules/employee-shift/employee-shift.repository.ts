@@ -23,6 +23,7 @@ export class EmployeeShiftRepository {
       where: { id },
       relations: [
         'employee',
+        'employee.homeProfession',
         'shiftProfession',
         'attendanceType',
         'workplace',

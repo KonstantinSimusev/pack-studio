@@ -61,7 +61,7 @@ export class EmployeeProduct {
   @ManyToOne(
     () => EmployeeShift,
     (employeeShift) => employeeShift.employeeProducts,
-    { nullable: true, onDelete: 'CASCADE' },
+    { nullable: true, onDelete: 'SET NULL' },
   )
   @JoinColumn({ name: 'employee_shift_id' })
   employeeShift: EmployeeShift | null;

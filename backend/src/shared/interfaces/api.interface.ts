@@ -1,3 +1,5 @@
+import { EShiftStatus } from '../enums/enums';
+
 export interface IList<T> {
   total: number;
   items: T[];
@@ -210,6 +212,7 @@ export interface IHomeTeam {
   managerFirstName: string;
   managerPatronymic: string;
   teamEmployeesTotal: number;
+  shiftStatus: EShiftStatus;
 }
 
 export interface IAbsence {

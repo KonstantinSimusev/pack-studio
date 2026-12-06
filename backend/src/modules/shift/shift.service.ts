@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { hasManager } from '../../shared/utils/utils';
+import { getActiveShift, hasManager } from '../../shared/utils/utils';
 import { EAttendanceCode } from '../../shared/enums/enums';
 
 import {
@@ -136,34 +136,51 @@ export class ShiftService {
   }
 
   // Pages: Scan, ManualInput
-  async getLastShiftWithEmployeeProducts(
-    workshopId: string,
-    teamId: string,
-    scheduleId: string,
-  ): Promise<Shift> {
-    const shift = await this.shiftRepository.findLastWithEmployeeProducts(
-      workshopId,
-      teamId,
-      scheduleId,
-    );
+  // async getLastShiftWithEmployeeProducts(
+  //   workshopId: string,
+  //   teamId: string,
+  //   scheduleId: string,
+  // ): Promise<Shift> {
+  //   const shift = await this.shiftRepository.findLastWithEmployeeProducts(
+  //     workshopId,
+  //     teamId,
+  //     scheduleId,
+  //   );
 
-    if (!shift) {
-      throw new NotFoundException('Смена не создана');
-    }
+  //   if (!shift) {
+  //     throw new NotFoundException('Смена не создана');
+  //   }
 
-    return shift;
-  }
+  //   return shift;
+  // }
 
   // ManualInput Page
-  async getLastShiftWithEmployeeRailways(
-    workshopId: string,
-    teamId: string,
-    scheduleId: string,
-  ): Promise<Shift> {
-    const shift = await this.shiftRepository.findLastWithEmployeeRailways(
+  // async getLastShiftWithEmployeeRailways(
+  //   workshopId: string,
+  //   teamId: string,
+  //   scheduleId: string,
+  // ): Promise<Shift> {
+  //   const shift = await this.shiftRepository.findLastWithEmployeeRailways(
+  //     workshopId,
+  //     teamId,
+  //     scheduleId,
+  //   );
+
+  //   if (!shift) {
+  //     throw new NotFoundException('Смена не создана');
+  //   }
+
+  //   return shift;
+  // }
+
+  // Метод для внутренней логики в сервисе
+  async getActiveShift(workshopId: string): Promise<Shift> {
+    const { date, shiftCode } = getActiveShift();
+
+    const shift = await this.shiftRepository.findOneByWorkshopDateAndCode(
       workshopId,
-      teamId,
-      scheduleId,
+      date,
+      shiftCode,
     );
 
     if (!shift) {

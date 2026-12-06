@@ -1,4 +1,4 @@
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -168,19 +168,66 @@ export class ShiftRepository {
     });
   }
 
-  // Pages: Scan, ManualInput
-  async findLastWithEmployeeProducts(
+  // // Pages: Scan, ManualInput
+  // async findLastWithEmployeeProducts(
+  //   workshopId: string,
+  //   teamId: string,
+  //   scheduleId: string,
+  // ): Promise<Shift | null> {
+  //   return await this.shiftRepository.findOne({
+  //     where: {
+  //       workshop: { id: workshopId },
+  //       team: { id: teamId },
+  //       schedule: { id: scheduleId },
+  //     },
+  //     order: { date: 'DESC' },
+  //     relations: [
+  //       'workshop',
+  //       'team',
+  //       'schedule',
+  //       'employeeShifts.employee',
+  //       'employeeShifts.attendanceType',
+  //       'employeeShifts.workplace',
+  //       'employeeShifts.shiftProfession',
+  //     ],
+  //   });
+  // }
+
+  // // ManualInput Page
+  // async findLastWithEmployeeRailways(
+  //   workshopId: string,
+  //   teamId: string,
+  //   scheduleId: string,
+  // ): Promise<Shift | null> {
+  //   return await this.shiftRepository.findOne({
+  //     where: {
+  //       workshop: { id: workshopId },
+  //       team: { id: teamId },
+  //       schedule: { id: scheduleId },
+  //     },
+  //     order: { date: 'DESC' },
+  //     relations: [
+  //       'workshop',
+  //       'team',
+  //       'schedule',
+  //       'employeeShifts.employee',
+  //       'employeeShifts.workplace',
+  //     ],
+  //   });
+  // }
+
+  // Ищет смену по дате, цеху и коду смены
+  findOneByWorkshopDateAndCode(
     workshopId: string,
-    teamId: string,
-    scheduleId: string,
+    date: Date,
+    shiftCode: number,
   ): Promise<Shift | null> {
-    return await this.shiftRepository.findOne({
+    return this.shiftRepository.findOne({
       where: {
         workshop: { id: workshopId },
-        team: { id: teamId },
-        schedule: { id: scheduleId },
+        date,
+        shiftCode,
       },
-      order: { date: 'DESC' },
       relations: [
         'workshop',
         'team',
@@ -188,29 +235,7 @@ export class ShiftRepository {
         'employeeShifts.employee',
         'employeeShifts.attendanceType',
         'employeeShifts.workplace',
-      ],
-    });
-  }
-
-  // ManualInput Page
-  async findLastWithEmployeeRailways(
-    workshopId: string,
-    teamId: string,
-    scheduleId: string,
-  ): Promise<Shift | null> {
-    return await this.shiftRepository.findOne({
-      where: {
-        workshop: { id: workshopId },
-        team: { id: teamId },
-        schedule: { id: scheduleId },
-      },
-      order: { date: 'DESC' },
-      relations: [
-        'workshop',
-        'team',
-        'schedule',
-        'employeeShifts.employee',
-        'employeeShifts.workplace',
+        'employeeShifts.shiftProfession',
       ],
     });
   }

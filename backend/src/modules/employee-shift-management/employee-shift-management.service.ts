@@ -77,13 +77,7 @@ export class EmployeeShiftManagementService {
     };
   }
 
-  async updateEmployeeShift(
-    dto: UpdateEmployeeShiftDto,
-    profile: IProfile,
-  ): Promise<ISuccess> {
-    // Получаем данные сотрудника, который сделал запрос
-    const { employeeId } = profile;
-
+  async updateEmployeeShift(dto: UpdateEmployeeShiftDto): Promise<ISuccess> {
     // Получаем сущности
     const [employeeShift, shiftProfessionCode, attendanceType] =
       await Promise.all([
@@ -121,10 +115,24 @@ export class EmployeeShiftManagementService {
       // это те рулоны, у которых удалили связь со сменой,
       // когда упаковщик пришел на работу
       // и начал сканиировать и его отправили домой - мастер поставил нб
+      // или был переведен на другой позицию в смене (тоже рулоны отвязывали)
       if (dto.shiftProfessionCode === EProfessionCode.PACKER) {
         // логика добавления связей продукции сотрудника
         await this.employeeProductService.bindUnboundProductsToShift(
           employeeShift.employee.id,
+          employeeShift.id,
+        );
+      }
+
+      if (
+        dto.shiftProfessionCode !== EProfessionCode.PACKER &&
+        employeeShift.employee.homeProfession.professionCode ===
+          EProfessionCode.PACKER
+      ) {
+        // логика удаления связей продукции сотрудника,
+        // но связь 'продукция - сотрудник' остается,
+        // чтобы потом снова привязать
+        await this.employeeProductService.unbindProductsFromShift(
           employeeShift.id,
         );
       }

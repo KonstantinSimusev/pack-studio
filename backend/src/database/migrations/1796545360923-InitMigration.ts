@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class InitMigration1796454438027 implements MigrationInterface {
-    name = 'InitMigration1796454438027'
+export class InitMigration1796545360923 implements MigrationInterface {
+    name = 'InitMigration1796545360923'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE "pack_studio_schema"."accounts" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "login" character varying(255) NOT NULL, "hashed_password" character varying(512) NOT NULL, "hashed_refresh_token" character varying(512), "employee_id" uuid NOT NULL, CONSTRAINT "UQ_2b995c673f59534efe164ced42d" UNIQUE ("login"), CONSTRAINT "REL_58a822e2173fc944aa584d1ee4" UNIQUE ("employee_id"), CONSTRAINT "PK_5a7a02c20412299d198e097a8fe" PRIMARY KEY ("id"))`);
@@ -39,7 +39,7 @@ export class InitMigration1796454438027 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employee_shifts" ADD CONSTRAINT "FK_855781a6afa37e2cfbe03b59243" FOREIGN KEY ("attendance_type_id") REFERENCES "pack_studio_schema"."attendance_types"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employee_shifts" ADD CONSTRAINT "FK_a3f0d5bad3466f158a361d7aee2" FOREIGN KEY ("work_place_id") REFERENCES "pack_studio_schema"."work_places"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employee_products" ADD CONSTRAINT "FK_f7521df98835385859cbb85b5f1" FOREIGN KEY ("action_type_id") REFERENCES "pack_studio_schema"."action-types"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employee_products" ADD CONSTRAINT "FK_ffc5b13650f670b1a0e30e17acb" FOREIGN KEY ("employee_shift_id") REFERENCES "pack_studio_schema"."employee_shifts"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employee_products" ADD CONSTRAINT "FK_ffc5b13650f670b1a0e30e17acb" FOREIGN KEY ("employee_shift_id") REFERENCES "pack_studio_schema"."employee_shifts"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employee_products" ADD CONSTRAINT "FK_e5a718262651beda72d8cf2f93f" FOREIGN KEY ("employee_id") REFERENCES "pack_studio_schema"."employees"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employees" ADD CONSTRAINT "FK_a65b1cf6b00a04644153c1057cd" FOREIGN KEY ("home_workshop_id") REFERENCES "pack_studio_schema"."workshops"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "pack_studio_schema"."employees" ADD CONSTRAINT "FK_43ed700acdfde248ec69aaa36f5" FOREIGN KEY ("home_team_id") REFERENCES "pack_studio_schema"."teams"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);

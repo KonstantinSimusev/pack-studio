@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { hasManager } from '../../shared/utils/utils';
+import {
+  getShiftFor2A,
+  getShiftStatus,
+  hasManager,
+} from '../../shared/utils/utils';
+
 import { EWorkshopCode } from '../../shared/enums/enums';
 import { IHomeTeam } from '../../shared/interfaces/api.interface';
 
@@ -36,6 +41,8 @@ export class TeamManagementService {
 
     for (const teamNumber of teamNumbers) {
       const team = await this.teamService.getTeamByNumber(teamNumber);
+      const teamShift = getShiftFor2A(teamNumber);
+
       const teamEmployees =
         await this.employeeRepository.findAllByWorkshopAndTeam(
           workshop.id,
@@ -66,6 +73,7 @@ export class TeamManagementService {
         managerFirstName: manager.firstName,
         managerPatronymic: manager?.patronymic,
         teamEmployeesTotal: employeesCount,
+        shiftStatus: getShiftStatus(teamShift.shiftCode, teamShift.date),
       });
     }
 

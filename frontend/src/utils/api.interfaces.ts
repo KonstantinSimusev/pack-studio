@@ -186,6 +186,7 @@ export interface IHomeTeam {
   managerFirstName: string;
   managerPatronymic: string;
   teamEmployeesTotal: number;
+  shiftStatus: string;
 }
 
 export interface IAbsence {

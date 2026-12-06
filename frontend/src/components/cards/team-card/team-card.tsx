@@ -1,3 +1,6 @@
+import clsx from 'clsx';
+
+import { SHIFT_STATUS } from '../../../utils/constants';
 import { IHomeTeam } from '../../../utils/api.interfaces';
 
 import styles from './team-card.module.css';
@@ -11,7 +14,15 @@ export const TeamCard = ({ team, onClick }: IProps) => {
   return (
     <div className={styles.card}>
       <div className={styles.header}>
-        <h2 className={styles.title}>БР {team.teamNumber}</h2>
+        <h2
+          className={clsx(
+            styles.title,
+            team.shiftStatus === SHIFT_STATUS.ACTIVE && styles.green,
+            team.shiftStatus === SHIFT_STATUS.FINISHED && styles.blue,
+          )}
+        >
+          БР {team.teamNumber}
+        </h2>
         <span
           className={styles.workshopName}
         >{`УУМ ${team.workshopName}`}</span>

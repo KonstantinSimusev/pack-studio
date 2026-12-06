@@ -1,5 +1,5 @@
 .input {
-  margin: 22px 0 6px;
+  margin-top: 22px;
 }
 
 .message {
@@ -8,7 +8,7 @@
   justify-content: center;
   align-items: center;
   height: 20px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .button {

@@ -4,16 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import {
-  isRelevantShift,
-  normalizeScheduleCode,
-} from '../../shared/utils/utils';
+import { normalizeScheduleCode } from '../../shared/utils/utils';
 
-import {
-  EProfessionCode,
-  EScheduleCode,
-  EWorkshopCode,
-} from '../../shared/enums/enums';
+import { EScheduleCode } from '../../shared/enums/enums';
 
 import {
   IEmployeeRailway,
@@ -70,12 +63,8 @@ export class EmployeeRailwayManagementService {
       this.employeeService.getEntityById(employeeId),
     ]);
 
-    // Получаем последнюю сохраненную смену в бд
-    const shift = await this.shiftService.getLastShiftWithEmployeeRailways(
-      workshop.id,
-      team.id,
-      schedule.id,
-    );
+    // Получаем активную смену на данный момент врмени
+    const shift = await this.shiftService.getActiveShift(workshop.id);
 
     // Находим смену сотрудника
     const employeeShift = shift.employeeShifts.find(
@@ -117,30 +106,17 @@ export class EmployeeRailwayManagementService {
       this.scheduleService.getScheduleByCode(normalizedScheduleCode),
     ]);
 
-    // Получаем последнюю сохраненную смену в бд
-    const shift = await this.shiftService.getLastShiftWithEmployeeProducts(
-      workshop.id,
-      team.id,
-      schedule.id,
-    );
+    // Получаем активную смену на данный момент врмени
+    const shift = await this.shiftService.getActiveShift(workshop.id);
 
     // Находим смену сотрудника
     const employeeShift = shift.employeeShifts.find(
       (item) => item.employee.id === employeeId,
     );
 
-    if (!employeeShift) {
-      throw new NotFoundException(
-        `Смена сотрудника с ID сотрудника  ${employeeId} не найдена`,
-      );
-    }
-
-    // Проверяем последнюю смену на актуальность
+    // Проверяем смену на актуальность
     // Если смена старая или работника нет на работе, то выходим из метода
-    if (
-      !isRelevantShift(shift.date, shift.shiftCode) ||
-      !employeeShift.workplace
-    ) {
+    if (!employeeShift || !employeeShift.workplace) {
       throw new ConflictException('Доступ закрыт');
     }
 

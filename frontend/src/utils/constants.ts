@@ -1,5 +1,11 @@
 import { formatDateForDayUI } from './utils';
 
+export const SHIFT_STATUS = {
+  ACTIVE: 'active', // смена бригады сейчас активна
+  FINISHED: 'finished', // предыдущая (завершившаяся) смена
+  NONE: 'none', // выходной или любая другая смена
+};
+
 export const ACTION_CODE = {
   PACK: 'pack',
   REPACK: 'repack',

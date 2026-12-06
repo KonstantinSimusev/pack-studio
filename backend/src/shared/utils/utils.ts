@@ -1,4 +1,89 @@
-import { EProfessionCode, EScheduleCode, EShiftCode } from '../enums/enums';
+import {
+  EProfessionCode,
+  EScheduleCode,
+  EShiftCode,
+  EShiftStatus,
+} from '../enums/enums';
+
+// --- Для сервера (UTC) ---
+
+// ВАЖНО!!! В проекте сейчас границы только для ЛПЦ-11
+
+// По серверному времени (UTC):
+// 14:30–23:59 — смена 1, дата сегодня + 1 день
+// 00:00–02:29 — смена 1, дата сегодня
+// 02:30–14:29 — смена 2, дата сегодня
+export const getActiveShift = (): { date: Date; shiftCode: number } => {
+  const now = new Date();
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const midnight = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+
+  if (minutes >= 14 * 60 + 30) {
+    return { date: new Date(midnight + 24 * 60 * 60 * 1000), shiftCode: 1 };
+  }
+
+  return {
+    date: new Date(midnight),
+    shiftCode: minutes < 2 * 60 + 30 ? 1 : 2,
+  };
+};
+
+// --- Для сервера (UTC) ---
+
+// Предыдущая (завершившаяся) смена относительно активной:
+// если активна смена 1 — предыдущая это смена 2 за предыдущую дату;
+// если активна смена 2 — предыдущая это смена 1 той же даты.
+export const getFinishedShift = (): { date: Date; shiftCode: number } => {
+  const { date, shiftCode } = getActiveShift();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  if (shiftCode === 1) {
+    return { date: new Date(date.getTime() - DAY_MS), shiftCode: 2 };
+  }
+
+  return { date, shiftCode: 1 };
+};
+
+const isSameDay = (a: Date, b: Date): boolean =>
+  a.getUTCFullYear() === b.getUTCFullYear() &&
+  a.getUTCMonth() === b.getUTCMonth() &&
+  a.getUTCDate() === b.getUTCDate();
+
+// Статус смены бригады относительно активной и завершённой:
+// 'green' — смена бригады сейчас активна,
+// 'blue' — предыдущая (завершившаяся) смена,
+// 'transparent' — выходной или любая другая смена.
+export const getShiftStatus = (
+  shiftCode: number | null,
+  date: Date,
+): EShiftStatus => {
+  if (shiftCode === null) {
+    return EShiftStatus.NONE; // выходной
+  }
+
+  const activeShift = getActiveShift();
+  const finishedShift = getFinishedShift();
+
+  if (
+    isSameDay(date, activeShift.date) &&
+    shiftCode === activeShift.shiftCode
+  ) {
+    return EShiftStatus.ACTIVE;
+  }
+
+  if (
+    isSameDay(date, finishedShift.date) &&
+    shiftCode === finishedShift.shiftCode
+  ) {
+    return EShiftStatus.FINISHED;
+  }
+
+  return EShiftStatus.NONE;
+};
 
 // Ключ даты: строка 'YYYY-MM-DD' без привязки к таймзоне
 export const toDateKey = (d: Date | string): string => {

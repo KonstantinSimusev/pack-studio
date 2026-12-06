@@ -4,13 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import {
-  isRelevantShift,
-  normalizeScheduleCode,
-} from '../../shared/utils/utils';
+import { normalizeScheduleCode } from '../../shared/utils/utils';
 
 import {
-  EActionCode,
   EProfessionCode,
   EScheduleCode,
   EWorkshopCode,
@@ -77,12 +73,8 @@ export class EmployeeProductManagementService {
       this.employeeService.getEntityById(employeeId),
     ]);
 
-    // Получаем последнюю сохраненную смену в бд
-    const shift = await this.shiftService.getLastShiftWithEmployeeProducts(
-      workshop.id,
-      team.id,
-      schedule.id,
-    );
+    // Получаем активную смену на данный момент врмени
+    const shift = await this.shiftService.getActiveShift(workshop.id);
 
     // Находим смену сотрудника
     const employeeShift = shift.employeeShifts.find(
@@ -127,29 +119,30 @@ export class EmployeeProductManagementService {
       this.scheduleService.getScheduleByCode(normalizedScheduleCode),
     ]);
 
-    // Получаем последнюю сохраненную смену в бд
-    const shift = await this.shiftService.getLastShiftWithEmployeeProducts(
-      workshop.id,
-      team.id,
-      schedule.id,
-    );
+    // Получаем активную смену на данный момент врмени
+    const shift = await this.shiftService.getActiveShift(workshop.id);
 
     // Находим смену сотрудника
     const employeeShift = shift.employeeShifts.find(
       (item) => item.employee.id === employeeId,
     );
 
-    if (!employeeShift) {
-      throw new NotFoundException(
-        `Смена сотрудника с ID сотрудника  ${employeeId} не найдена`,
-      );
-    }
-
     // Проверяем последнюю смену на актуальность
-    // Если смена старая или работника нет на работе, то выходим из метода
+    // если смена старая
+    // или работника нет на работе
+    // или профессия не из списка (кто сканирует)
+    // выходим из метода
     if (
-      !isRelevantShift(shift.date, shift.shiftCode) ||
-      !employeeShift.workplace
+      !employeeShift ||
+      !employeeShift.workplace ||
+      ![
+        EProfessionCode.LEAD_OPERATOR,
+        EProfessionCode.OPERATOR,
+        EProfessionCode.PACKER,
+        EProfessionCode.STACKER,
+      ].includes(
+        employeeShift.shiftProfession.professionCode as EProfessionCode,
+      )
     ) {
       throw new ConflictException('Доступ закрыт');
     }

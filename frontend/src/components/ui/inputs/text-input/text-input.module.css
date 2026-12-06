@@ -1,8 +1,8 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  height: clamp(6.25rem, 5.9052rem + 1.7241vw, 6.875rem);
+  gap: 2px;
+  height: 96px;
 }
 
 .label {

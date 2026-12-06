@@ -179,7 +179,7 @@ export const EmployeeShiftEditForm = () => {
     (formData.attendanceCode !== ATTENDANCE_TYPE.Y &&
       formData.workplaceName !== '');
 
-  const initials = `${employee.firstName[0] ?? ''}${employee.patronymic[0] ?? ''}`.toUpperCase();
+  const initials = `${employee.firstName[0] ?? ''}.${employee.patronymic[0] ?? ''}.`.toUpperCase();
 
   return (
     <Form

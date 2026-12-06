@@ -27,11 +27,7 @@ export class EmployeeShiftManagementController {
   @UseGuards(AuthGuard)
   async updateEmployeeShift(
     @Body() dto: UpdateEmployeeShiftDto,
-    @Req() req: Request & { profile: IProfile },
   ): Promise<ISuccess> {
-    return this.employeeShiftManagementService.updateEmployeeShift(
-      dto,
-      req.profile,
-    );
+    return this.employeeShiftManagementService.updateEmployeeShift(dto);
   }
 }

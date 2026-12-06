@@ -3,7 +3,7 @@
 }
 
 .message {
-  position: relative; /* Создаём контекст для абсолютного позиционирования */
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;

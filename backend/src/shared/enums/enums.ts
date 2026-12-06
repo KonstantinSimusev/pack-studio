@@ -97,3 +97,9 @@ export enum EActionCode {
   CASE = 'case',
   RAILWAY = 'railway',
 }
+
+export enum EShiftStatus {
+  ACTIVE = 'active', // смена бригады сейчас активна
+  FINISHED = 'finished', // предыдущая (завершившаяся) смена
+  NONE = 'none', // выходной или любая другая смена
+}
