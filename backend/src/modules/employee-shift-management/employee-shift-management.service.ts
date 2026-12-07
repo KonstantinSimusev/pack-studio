@@ -103,6 +103,10 @@ export class EmployeeShiftManagementService {
     employeeShift.shiftProfession = shiftProfessionCode;
     employeeShift.attendanceType = attendanceType;
 
+    console.log(employeeShift.employee.assignment.currentProfession)
+    console.log(shiftProfessionCode)
+
+
     if (dto.workplaceName) {
       // Если рабочее место есть — ищем. Если не найдётся, тут вылетит NotFoundException (как и задумано)
       employeeShift.workplace = await this.workplaceService.getWorkplace(

@@ -174,7 +174,6 @@ export interface IEmployeeShift {
   attendanceCode: string;
   workplaceName: string | null;
   employee: IEmployee;
-  canDelete: boolean; // вычисляемое поле
 }
 
 export interface IEmployee {

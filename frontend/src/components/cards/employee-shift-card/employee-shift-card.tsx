@@ -5,7 +5,6 @@ import { useSelector } from '../../../services/store';
 import { selectShift } from '../../../services/slices/shift/slice';
 
 import { IconButton } from '../../ui/buttons/icon-button/icon-button';
-import { DeleteIcon } from '../../ui/icons/delete/delete';
 import { EditIcon } from '../../ui/icons/edit/edit';
 import { SuccessIcon } from '../../ui/icons/success/success';
 
@@ -14,14 +13,9 @@ import styles from './employee-shift-card.module.css';
 interface IProps {
   employeeShift: IEmployeeShift;
   onClick: () => void;
-  onDelete: () => void;
 }
 
-export const EmployeeShiftCard = ({
-  employeeShift,
-  onClick,
-  onDelete,
-}: IProps) => {
+export const EmployeeShiftCard = ({ employeeShift, onClick }: IProps) => {
   const shift = useSelector(selectShift);
 
   if (!shift) {
@@ -53,21 +47,9 @@ export const EmployeeShiftCard = ({
           </span>
         </div>
 
-        <div className={styles.actions}>
-          {employeeShift.canDelete === true && (
-            <IconButton
-              type='button'
-              onClick={onDelete}
-              className={styles.button}
-            >
-              <DeleteIcon width={24} height={24} />
-            </IconButton>
-          )}
-
-          <IconButton type='button' onClick={onClick} className={styles.button}>
-            <EditIcon width={24} height={24} />
-          </IconButton>
-        </div>
+        <IconButton type='button' onClick={onClick} className={styles.button}>
+          <EditIcon width={24} height={24} />
+        </IconButton>
       </div>
 
       <span className={styles.infoBlock}>

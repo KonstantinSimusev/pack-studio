@@ -18,7 +18,6 @@ export const EmployeeShiftList = ({ employeeShifts, focusId }: IProps) => {
     setSelectedId,
     setIsOverlayOpen,
     setIsEmployeeShiftEditOpen,
-    setIsEmployeeShiftDeleteOpen,
   } = useContext(LayerContext);
 
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -78,12 +77,6 @@ export const EmployeeShiftList = ({ employeeShifts, focusId }: IProps) => {
     setIsEmployeeShiftEditOpen(true);
   };
 
-  const handleDeleteClick = (id: string) => {
-    setSelectedId(id);
-    setIsOverlayOpen(true);
-    setIsEmployeeShiftDeleteOpen(true);
-  };
-
   return (
     <section className={styles.list}>
       {/* Лента: свайпы + нативный снап-доводчик */}
@@ -114,7 +107,6 @@ export const EmployeeShiftList = ({ employeeShifts, focusId }: IProps) => {
             <EmployeeShiftCard
               employeeShift={employeeShift}
               onClick={() => handleEditClick(employeeShift.id)}
-              onDelete={() => handleDeleteClick(employeeShift.id)}
             />
           </div>
         ))}

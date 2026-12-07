@@ -135,44 +135,6 @@ export class ShiftService {
     return this.mapShiftToReportData(shift);
   }
 
-  // Pages: Scan, ManualInput
-  // async getLastShiftWithEmployeeProducts(
-  //   workshopId: string,
-  //   teamId: string,
-  //   scheduleId: string,
-  // ): Promise<Shift> {
-  //   const shift = await this.shiftRepository.findLastWithEmployeeProducts(
-  //     workshopId,
-  //     teamId,
-  //     scheduleId,
-  //   );
-
-  //   if (!shift) {
-  //     throw new NotFoundException('Смена не создана');
-  //   }
-
-  //   return shift;
-  // }
-
-  // ManualInput Page
-  // async getLastShiftWithEmployeeRailways(
-  //   workshopId: string,
-  //   teamId: string,
-  //   scheduleId: string,
-  // ): Promise<Shift> {
-  //   const shift = await this.shiftRepository.findLastWithEmployeeRailways(
-  //     workshopId,
-  //     teamId,
-  //     scheduleId,
-  //   );
-
-  //   if (!shift) {
-  //     throw new NotFoundException('Смена не создана');
-  //   }
-
-  //   return shift;
-  // }
-
   // Метод для внутренней логики в сервисе
   async getActiveShift(workshopId: string): Promise<Shift> {
     const { date, shiftCode } = getActiveShift();
@@ -282,12 +244,6 @@ export class ShiftService {
     shift: Shift,
     employeeShift: EmployeeShift,
   ): IEmployeeShift {
-    // Вычисляемое поле в сущности (в бд не сохраняется)
-    const canDelete =
-      shift.workshop.workshopCode !==
-        employeeShift.employee.homeWorkshop.workshopCode ||
-      shift.team.teamNumber !== employeeShift.employee.homeTeam.teamNumber;
-
     return {
       id: employeeShift.id,
       isReady: employeeShift.isReady,
@@ -304,7 +260,6 @@ export class ShiftService {
         homeWorkshopCode: employeeShift.employee.homeWorkshop.workshopCode,
         homeTeamNumber: employeeShift.employee.homeTeam.teamNumber,
       },
-      canDelete,
     };
   }
 }
