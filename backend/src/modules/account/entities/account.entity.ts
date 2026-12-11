@@ -41,11 +41,8 @@ export class Account {
   hashedRefreshToken: string | null;
 
   // Связь: один аккаунт — один сотрудник
-  // FK: employee_id в таблице accounts
-  // Каскад: при удалении сотрудника аккаунт удаляется вместе с ним
   @OneToOne(() => Employee, (employee) => employee.account, {
     nullable: false,
-    onDelete: 'CASCADE', // при удалении сотрудника аккаунт удаляется вместе с ним
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;

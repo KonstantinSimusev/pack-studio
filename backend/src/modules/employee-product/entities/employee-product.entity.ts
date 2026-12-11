@@ -56,22 +56,17 @@ export class EmployeeProduct {
   actionType: ActionType;
 
   // Связь: много записей продукции — одна смена сотрудника
-  // Запись относится к результату работы в конкретной смене.
-  // Удаление смены сотрудника каскадно удаляет её записи
   @ManyToOne(
     () => EmployeeShift,
     (employeeShift) => employeeShift.employeeProducts,
-    { nullable: true, onDelete: 'SET NULL' },
+    { nullable: true },
   )
   @JoinColumn({ name: 'employee_shift_id' })
   employeeShift: EmployeeShift | null;
 
   // Связь: много записей продукции — один сотрудник.
-  // Владелец продукта, хранится всегда, даже без смены.
-  // Каскад закрывает продукты с employee_shift_id = null
   @ManyToOne(() => Employee, (employee) => employee.employeeProducts, {
     nullable: false,
-    onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;

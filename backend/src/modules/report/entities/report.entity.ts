@@ -31,10 +31,9 @@ export class Report {
   @JoinColumn({ name: 'report_area_id' })
   reportArea: ReportArea;
 
-  // Связь: много репортов — одна смена
+  // Связь: много рапортов — одна смена
   @ManyToOne(() => Shift, (shift) => shift.reports, {
     nullable: false,
-    onDelete: 'CASCADE', // при удалении смены - удаляться все рапорта этой смены
   })
   @JoinColumn({ name: 'shift_id' })
   shift: Shift;

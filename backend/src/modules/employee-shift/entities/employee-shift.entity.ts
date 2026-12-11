@@ -41,8 +41,7 @@ export class EmployeeShift {
 
   // Связь: много смен сотрудника — один сотрудник
   @ManyToOne(() => Employee, (employee) => employee.employeeShifts, {
-    nullable: false, // без этого колонка будет nullable
-    onDelete: 'CASCADE', // при удалении сотрудника — смены работника удаляются тоже
+    nullable: false,
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;
@@ -50,7 +49,6 @@ export class EmployeeShift {
   // Связь: много смен сотрудника — одна смена
   @ManyToOne(() => Shift, (shift) => shift.employeeShifts, {
     nullable: false,
-    onDelete: 'CASCADE', // при удалении смены — все смены работников этой смены удаляются
   })
   @JoinColumn({ name: 'shift_id' })
   shift: Shift;
@@ -79,8 +77,6 @@ export class EmployeeShift {
   workplace: Workplace | null;
 
   // Связь: одна смена работника — много записей продукции
-  // Продукция привязана к результату работы в конкретной смене работника.
-  // Удаление смены работника каскадно удаляет её записи
   @OneToMany(
     () => EmployeeProduct,
     (employeeProduct) => employeeProduct.employeeShift,
@@ -88,8 +84,6 @@ export class EmployeeShift {
   employeeProducts: EmployeeProduct[];
 
   // Связь: одна смена работника — много записей вагонов
-  // Вагон привязан к результату работы в конкретной смене работника.
-  // Удаление смены работника каскадно удаляет её записи
   @OneToMany(
     () => EmployeeRailway,
     (employeeRailway) => employeeRailway.employeeShift,

@@ -32,22 +32,17 @@ export class EmployeeRailway {
   createdAt: Date;
 
   // Связь: много вагонов — одна смена сотрудника
-  // Запись относится к результату работы в конкретной смене.
-  // Удаление смены сотрудника обнуляет ссылку, вагоны остаются
   @ManyToOne(
     () => EmployeeShift,
     (employeeShift) => employeeShift.employeeRailways,
-    { nullable: true, onDelete: 'SET NULL' },
+    { nullable: false },
   )
   @JoinColumn({ name: 'employee_shift_id' })
-  employeeShift: EmployeeShift | null;
+  employeeShift: EmployeeShift;
 
-  // Связь: много вагонов — один сотрудник.
-  // Владелец вагонов, хранится всегда, даже без смены.
-  // Каскад закрывает вагоны с employee_shift_id = null
+  // Связь: много вагонов — один сотрудник
   @ManyToOne(() => Employee, (employee) => employee.employeeRailways, {
     nullable: false,
-    onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;

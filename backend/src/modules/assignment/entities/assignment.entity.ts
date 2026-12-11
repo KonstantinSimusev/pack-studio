@@ -59,11 +59,8 @@ export class Assignment {
   currentSchedule: Schedule;
 
   // Связь: одно назначение — один сотрудник
-  // FK: employee_id в таблице assignments
-  // Каскад: при удалении сотрудника назначение удаляется вместе с ним
   @OneToOne(() => Employee, (employee) => employee.assignment, {
     nullable: false,
-    onDelete: 'CASCADE', // при удалении сотрудника назначение удаляется вместе с ним
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;
