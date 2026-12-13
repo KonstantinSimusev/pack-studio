@@ -2,9 +2,8 @@ import { Module } from '@nestjs/common';
 
 import { EmployeeModule } from '../employee/employee.module';
 import { EmployeeRailwayModule } from '../employee-railway/employee-railway.module';
-import { ScheduleModule } from '../schedule/schedule.module';
 import { ShiftModule } from '../shift/shift.module';
-import { TeamModule } from '../team/team.module';
+import { WorkplaceModule } from '../work-place/work-place.module';
 import { WorkshopModule } from '../workshop/workshop.module';
 
 import { EmployeeRailwayManagementController } from './employee-railway-management.controller';
@@ -14,9 +13,8 @@ import { EmployeeRailwayManagementService } from './employee-railway-management.
   imports: [
     EmployeeModule,
     EmployeeRailwayModule,
-    ScheduleModule,
     ShiftModule,
-    TeamModule,
+    WorkplaceModule,
     WorkshopModule,
   ],
   controllers: [EmployeeRailwayManagementController],

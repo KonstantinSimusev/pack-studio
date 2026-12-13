@@ -251,5 +251,6 @@ export interface IEmployeeRailway {
 }
 
 export interface ICreateEmployeeRailway {
+  workplaceName: string;
   railwayNumber: number;
 }

@@ -6,7 +6,7 @@ import {
   validationRules,
 } from '../../../utils/validation';
 
-import { ACTION_LABELS } from '../../../utils/constants';
+import { ACTION_LABELS, WORK_PLACES_RAILWAY_OPTIONS } from '../../../utils/constants';
 import { ICreateEmployeeRailway } from '../../../utils/api.interfaces';
 import { LayerContext } from '../../../contexts/layer/layerContext';
 
@@ -24,12 +24,14 @@ import {
 
 import { Button } from '../../ui/buttons/button/button';
 import { Form } from '../../ui/form/form';
+import { SelectInput } from '../../ui/inputs/select-input/select-input';
 import { ServerError } from '../../ui/server-error/server-error';
 import { TextInput } from '../../ui/inputs/text-input/text-input';
 
 import styles from './employee-railway-create-form.module.css';
 
 interface IFormData extends Record<string, string> {
+  workplaceName: string;
   railwayNumber: string;
 }
 
@@ -49,11 +51,13 @@ export const EmployeeRailwayCreateForm = () => {
 
   // Состояние для хранения значений полей формы
   const [formData, setFormData] = useState<IFormData>({
+    workplaceName: '',
     railwayNumber: '',
   });
 
   // Состояние для хранения ошибок валидации
   const [errors, setErrors] = useState<{ [key: string]: string }>({
+    workplaceName: '',
     railwayNumber: '',
   });
 
@@ -117,6 +121,7 @@ export const EmployeeRailwayCreateForm = () => {
 
     // Преобразование данных перед отправкой
     const data: ICreateEmployeeRailway = {
+      workplaceName: formData.workplaceName,
       railwayNumber: Number(formData.railwayNumber),
     };
 
@@ -128,10 +133,12 @@ export const EmployeeRailwayCreateForm = () => {
       setIsOverlayOpen(false);
 
       setFormData({
+        workplaceName: '',
         railwayNumber: '',
       });
 
       setErrors({
+        workplaceName: '',
         railwayNumber: '',
       });
     } catch (error) {
@@ -141,10 +148,23 @@ export const EmployeeRailwayCreateForm = () => {
 
   // Определяем, заблокирована ли кнопка
   const isButtonDisabled =
-    Object.values(errors).some(Boolean) || !formData.railwayNumber;
+    Object.values(errors).some(Boolean) ||
+    !formData.workplaceName ||
+    !formData.railwayNumber;
 
   return (
     <Form title={actionLabel} onSubmit={handleSubmit}>
+      <SelectInput
+        name='workplaceName'
+        label='Рабочее место'
+        value={formData.workplaceName}
+        options={WORK_PLACES_RAILWAY_OPTIONS}
+        className={styles.input}
+        error={errors.workplaceName}
+        onChange={handleChange}
+        onBlur={handleBlur}
+      />
+
       <TextInput
         type='text'
         name='railwayNumber'
@@ -152,7 +172,6 @@ export const EmployeeRailwayCreateForm = () => {
         placeholder='1234'
         value={formData.railwayNumber}
         error={errors.railwayNumber}
-        className={styles.input}
         onBlur={handleBlur}
         onChange={handleChange}
       />

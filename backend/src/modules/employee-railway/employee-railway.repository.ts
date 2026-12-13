@@ -40,6 +40,27 @@ export class EmployeeRailwayRepository {
     });
   }
 
+  async findForShipmentReport(
+    workshopId: string,
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<EmployeeRailway[]> {
+    return this.employeeRailwayRepository.find({
+      where: {
+        employeeShift: {
+          shift: {
+            workshop: { id: workshopId },
+            date: shiftDate,
+            shiftCode,
+            team: { teamNumber },
+          },
+        },
+      },
+      relations: ['workplace'],
+    });
+  }
+
   // Отчет для бригадира: все вагоны смены за дату, код смены и бригаду
   async findAllByShift(
     workshopId: string,

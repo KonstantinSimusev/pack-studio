@@ -10,6 +10,7 @@ import {
 import { ActionType } from '../../action-type/entities/action-type.entity';
 import { Employee } from '../../employee/entities/employee.entity';
 import { EmployeeShift } from '../../employee-shift/entities/employee-shift.entity';
+import { Workplace } from '../../work-place/entities/work-place.entity';
 
 @Entity({
   name: 'employee_products',
@@ -70,4 +71,11 @@ export class EmployeeProduct {
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;
+
+  // Связь: много записей продукции — одно рабочее место
+  @ManyToOne(() => Workplace, (workplace) => workplace.employeeProducts, {
+    nullable: false,
+  })
+  @JoinColumn({ name: 'work_place_id' })
+  workplace: Workplace;
 }

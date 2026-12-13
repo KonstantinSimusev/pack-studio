@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { ISuccess } from '../../shared/interfaces/api.interface';
+import { IReportChart, ISuccess } from '../../shared/interfaces/api.interface';
 import { EmployeeRailwayRepository } from './employee-railway.repository';
 
 @Injectable()
@@ -25,6 +25,39 @@ export class EmployeeRailwayService {
     if (hasDuplicate) {
       throw new ConflictException('Вагон уже сохранён');
     }
+  }
+
+  async buildShipmentChartForShift(
+    workshopId: string,
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<IReportChart[]> {
+    const railways = await this.employeeRailwayRepository.findForShipmentReport(
+      workshopId,
+      shiftDate,
+      shiftCode,
+      teamNumber,
+    );
+
+    const byWorkplace = new Map<string, number>();
+
+    for (const rw of railways) {
+      const name = rw.workplace.name;
+      byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
+    }
+
+    const shipment: IReportChart[] = [];
+
+    for (const [name, count] of byWorkplace.entries()) {
+      shipment.push({
+        id: name,
+        title: name,
+        count,
+      });
+    }
+
+    return shipment;
   }
 
   // 4. CRUD: Delete

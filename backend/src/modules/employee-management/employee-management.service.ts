@@ -1,3 +1,5 @@
+import { DataSource } from 'typeorm';
+
 import {
   ConflictException,
   Injectable,
@@ -16,24 +18,31 @@ import {
   ISuccess,
 } from '../../shared/interfaces/api.interface';
 
+import { Employee } from '../employee/entities/employee.entity';
+
 import { AssignmentRepository } from '../assignment/assignment.repository';
 import { EmployeeRepository } from '../employee/employee.repository';
 
 import { AccountService } from '../account/account.service';
-import { AssignmentService } from '../assignment/assignment.service';
 import { EmployeeService } from '../employee/employee.service';
 import { ProfessionService } from '../profession/profession.service';
 import { ScheduleService } from '../schedule/schedule.service';
 import { TeamService } from '../team/team.service';
 import { WorkshopService } from '../workshop/workshop.service';
+import { EmployeeShift } from '../employee-shift/entities/employee-shift.entity';
+import { EmployeeProduct } from '../employee-product/entities/employee-product.entity';
+import { EmployeeRailway } from '../employee-railway/entities/employee-railway.entity';
+import { Assignment } from '../assignment/entities/assignment.entity';
+import { Account } from '../account/entities/account.entity';
 
 @Injectable()
 export class EmployeeManagementService {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly assignmentRepository: AssignmentRepository,
     private readonly employeeRepository: EmployeeRepository,
+
     private readonly accountService: AccountService,
-    private readonly assignmentService: AssignmentService,
     private readonly employeeService: EmployeeService,
     private readonly professionService: ProfessionService,
     private readonly scheduleService: ScheduleService,
@@ -148,7 +157,7 @@ export class EmployeeManagementService {
       this.scheduleService.getScheduleByCode(dto.homeScheduleCode),
     ]);
 
-    // Проверяем условия - cотрудник не может редактировать собственные данные
+    // Проверяем условия - сотрудник не может редактировать собственные данные
     if (employeeId === employee.id) {
       throw new ConflictException('Нельзя редактировать себя');
     }
@@ -178,28 +187,111 @@ export class EmployeeManagementService {
       );
     }
 
-    // Обновление связей
+    // Обновление home-связей сотрудника (штатная позиция)
     employee.homeWorkshop = homeWorkshop;
     employee.homeTeam = homeTeam;
     employee.homeProfession = homeProfession;
     employee.homeSchedule = homeSchedule;
 
+    // Обновление current-связей назначения напрямую через точку
+    const assignment = employee.assignment;
+    assignment.currentWorkshop = currentWorkshop;
+    assignment.currentTeam = currentTeam;
+    assignment.currentProfession = currentProfession;
+    assignment.currentSchedule = currentSchedule;
+    assignment.isActive = dto.hasAccess;
+
     // Сохранение изменений сотрудника
     await this.employeeRepository.save(employee);
 
     // Сохранение изменений назначения
-    await this.assignmentService.updateByEmployee(
-      employee.id,
-      currentWorkshop,
-      currentTeam,
-      currentProfession,
-      currentSchedule,
-      dto.hasAccess,
-    );
+    await this.assignmentRepository.save(assignment);
 
     // Возврат результата
     return this.getEmployeeInfo(employee.personalNumber);
   }
+
+  // async updateEmployee(
+  //   dto: UpdateEmployeeDto,
+  //   profile: IProfile,
+  // ): Promise<IEmployeeInfo> {
+  //   const { employeeId } = profile;
+
+  //   // Получаем сущности
+  //   const [
+  //     employee,
+  //     currentWorkshop,
+  //     currentTeam,
+  //     currentProfession,
+  //     currentSchedule,
+  //     homeWorkshop,
+  //     homeTeam,
+  //     homeProfession,
+  //     homeSchedule,
+  //   ] = await Promise.all([
+  //     this.employeeService.getEmployeeById(dto.id),
+  //     this.workshopService.getWorkshopByCode(dto.currentWorkshopCode),
+  //     this.teamService.getTeamByNumber(dto.currentTeamNumber),
+  //     this.professionService.getProfessionByCode(dto.currentProfessionCode),
+  //     this.scheduleService.getScheduleByCode(dto.currentScheduleCode),
+  //     this.workshopService.getWorkshopByCode(dto.homeWorkshopCode),
+  //     this.teamService.getTeamByNumber(dto.homeTeamNumber),
+  //     this.professionService.getProfessionByCode(dto.homeProfessionCode),
+  //     this.scheduleService.getScheduleByCode(dto.homeScheduleCode),
+  //   ]);
+
+  //   // Проверяем условия - cотрудник не может редактировать собственные данные
+  //   if (employeeId === employee.id) {
+  //     throw new ConflictException('Нельзя редактировать себя');
+  //   }
+
+  //   // Проверяем соответствие бригады и графика (current-поля)
+  //   await this.validateTeamScheduleCompatibility(
+  //     dto.currentTeamNumber,
+  //     dto.currentScheduleCode,
+  //   );
+
+  //   // Проверяем соответствие бригады и графика (КЛС)
+  //   await this.validateTeamScheduleCompatibility(
+  //     dto.homeTeamNumber,
+  //     dto.homeScheduleCode,
+  //   );
+
+  //   // Проверяем условие - руководитель в бригаде может быть только один
+  //   if (
+  //     this.isManagerProfessionCode(dto.currentProfessionCode as EProfessionCode)
+  //   ) {
+  //     await this.employeeService.existsTeamManagerExcluding(
+  //       employee.id,
+  //       currentWorkshop.id,
+  //       currentTeam.id,
+  //       currentProfession.id,
+  //       currentSchedule.id,
+  //     );
+  //   }
+
+  //   // Обновление связей
+  //   employee.homeWorkshop = homeWorkshop;
+  //   employee.homeTeam = homeTeam;
+  //   employee.homeProfession = homeProfession;
+  //   employee.homeSchedule = homeSchedule;
+
+  //   // Сохранение изменений сотрудника
+  //   await this.employeeRepository.save(employee);
+
+  //   // Сохранение изменений назначения
+  //   await this.assignmentService.updateByEmployee(
+  //     employee.id,
+  //     currentWorkshop,
+  //     currentTeam,
+  //     currentProfession,
+  //     currentSchedule,
+  //     dto.hasAccess,
+  //   );
+
+  //   // Возврат результата
+  //   return this.getEmployeeInfo(employee.personalNumber);
+  // }
 
   async getEmployeeInfo(personalNumber: number): Promise<IEmployeeInfo> {
     const employee =
@@ -236,22 +328,37 @@ export class EmployeeManagementService {
 
   async deleteEmployee(id: string, profile: IProfile): Promise<ISuccess> {
     const { employeeId } = profile;
+
+    // 1. Получаем сотрудника для проверки прав и существования
     const employee = await this.employeeService.getEmployeeById(id);
 
-    // Проверяем условия - cотрудник не может редактировать собственные данные
+    // 2. Бизнес-правило: нельзя удалять себя
     if (employeeId === employee.id) {
-      throw new ConflictException('Нельзя редактировать себя');
+      throw new ConflictException('Нельзя удалить себя');
     }
 
-    const result = await this.employeeRepository.delete(id);
+    // --- ГЛАВНОЕ: создаём queryRunner здесь ---
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
 
-    if (!result.affected) {
-      throw new NotFoundException('Работник не найден');
+    try {
+      // 3. УДАЛЕНИЕ ЗАВИСИМОСТЕЙ (Только через queryRunner.manager!)
+      await queryRunner.manager.delete(EmployeeRailway, { employee: { id } });
+      await queryRunner.manager.delete(EmployeeProduct, { employee: { id } });
+      await queryRunner.manager.delete(EmployeeShift, { employee: { id } });
+      await queryRunner.manager.delete(Assignment, { employee: { id } });
+      await queryRunner.manager.delete(Account, { employee: { id } });
+      await queryRunner.manager.delete(Employee, { id });
+
+      await queryRunner.commitTransaction();
+      return { message: 'Работник удален успешно' };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
-
-    return {
-      message: 'Работник удален успешно',
-    };
   }
 
   private isManagerProfessionCode(code: EProfessionCode): boolean {

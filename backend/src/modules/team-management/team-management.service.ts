@@ -73,7 +73,7 @@ export class TeamManagementService {
         managerFirstName: manager.firstName,
         managerPatronymic: manager?.patronymic,
         teamEmployeesTotal: employeesCount,
-        shiftStatus: getShiftStatus(teamShift.shiftCode, teamShift.date),
+        shiftStatus: getShiftStatus(teamNumber),
       });
     }
 

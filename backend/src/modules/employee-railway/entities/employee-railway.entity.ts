@@ -9,6 +9,7 @@ import {
 
 import { Employee } from '../../employee/entities/employee.entity';
 import { EmployeeShift } from '../../employee-shift/entities/employee-shift.entity';
+import { Workplace } from '../../work-place/entities/work-place.entity';
 
 @Entity({
   name: 'employee_railways',
@@ -46,4 +47,11 @@ export class EmployeeRailway {
   })
   @JoinColumn({ name: 'employee_id' })
   employee: Employee;
+
+  // Связь: много вагонов — одно рабочее место
+  @ManyToOne(() => Workplace, (workplace) => workplace.employeeRailways, {
+    nullable: false,
+  })
+  @JoinColumn({ name: 'work_place_id' })
+  workplace: Workplace;
 }

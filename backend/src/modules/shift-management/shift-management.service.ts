@@ -34,6 +34,7 @@ import { ReportRepository } from '../report/report.repository';
 import { ShiftRepository } from '../shift/shift.repository';
 
 import { AttendanceTypeService } from '../attendance-type/attendance-type.service';
+import { EmployeeRailwayService } from '../employee-railway/employee-railway.service';
 import { ProfessionService } from '../profession/profession.service';
 import { ScheduleService } from '../schedule/schedule.service';
 import { ShiftService } from '../shift/shift.service';
@@ -49,6 +50,7 @@ export class ShiftManagementService {
     private readonly reportRepository: ReportRepository,
     private readonly shiftRepository: ShiftRepository,
     private readonly attendanceTypeService: AttendanceTypeService,
+    private readonly employeeRailwayService: EmployeeRailwayService,
     private readonly professionService: ProfessionService,
     private readonly scheduleService: ScheduleService,
     private readonly shiftService: ShiftService,
@@ -163,7 +165,7 @@ export class ShiftManagementService {
       team.id,
       schedule.id,
     );
-    
+
     // Проверяем последнюю смену на актуальность
     // Если смена старая, то выходим из метода - создаем новую смену
     if (!isRelevantShift(shift.date, shift.shiftCode)) {
@@ -301,10 +303,19 @@ export class ShiftManagementService {
       return null;
     }
 
+    // --- НОВАЯ ЛОГИКА: берём факт отгрузки напрямую из вагонов ---
+    const shipment =
+      await this.employeeRailwayService.buildShipmentChartForShift(
+        workshop.id,
+        shift.date,
+        shift.shiftCode,
+        team.teamNumber,
+      );
+
     const production: IReportChart[] = [];
-    const shipment: IReportChart[] = [];
     const pack: IReportChart[] = [];
     const residue: IReportChart[] = [];
+
     const packLocations: IReportLocation[] = [];
     const lurLocations: IReportLocation[] = [];
     const fixLocations: IReportLocation[] = [];
@@ -325,9 +336,6 @@ export class ShiftManagementService {
           break;
         case '002_pack':
           pack.push(item);
-          break;
-        case '003_shipment':
-          shipment.push(item);
           break;
         case '004_residue':
           residue.push(item);

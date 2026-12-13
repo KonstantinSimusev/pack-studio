@@ -4,13 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { normalizeScheduleCode } from '../../shared/utils/utils';
-
-import {
-  EProfessionCode,
-  EScheduleCode,
-  EWorkshopCode,
-} from '../../shared/enums/enums';
+import { EProfessionCode, EWorkshopCode } from '../../shared/enums/enums';
 
 import {
   IEmployeeProduct,
@@ -26,9 +20,7 @@ import { EmployeeProductRepository } from '../employee-product/employee-product.
 import { ActionTypeService } from '../action-type/action-type.service';
 import { EmployeeProductService } from '../employee-product/employee-product.service';
 import { EmployeeService } from '../employee/employee.service';
-import { ScheduleService } from '../schedule/schedule.service';
 import { ShiftService } from '../shift/shift.service';
-import { TeamService } from '../team/team.service';
 import { WorkshopService } from '../workshop/workshop.service';
 
 @Injectable()
@@ -38,9 +30,7 @@ export class EmployeeProductManagementService {
     private readonly actionTypeService: ActionTypeService,
     private readonly employeeProductService: EmployeeProductService,
     private readonly employeeService: EmployeeService,
-    private readonly scheduleService: ScheduleService,
     private readonly shiftService: ShiftService,
-    private readonly teamService: TeamService,
     private readonly workshopService: WorkshopService,
   ) {}
 
@@ -49,7 +39,7 @@ export class EmployeeProductManagementService {
     profile: IProfile,
   ): Promise<ISuccess> {
     // Получаем данные сотрудника, который сделал запрос
-    const { employeeId, workshopCode, teamNumber, scheduleCode } = profile;
+    const { employeeId, workshopCode } = profile;
 
     // Проверяем дубликат в базе данных
     await this.employeeProductService.hasEmployeeProductDuplicate(
@@ -59,16 +49,9 @@ export class EmployeeProductManagementService {
       dto.productNumber,
     );
 
-    // Приводим код графика к каноническому виду («2» → «2-А»)
-    const normalizedScheduleCode = normalizeScheduleCode(
-      scheduleCode as EScheduleCode,
-    );
-
     // Получаем связянные сущности
-    const [workshop, team, schedule, actionType, employee] = await Promise.all([
+    const [workshop, actionType, employee] = await Promise.all([
       this.workshopService.getWorkshopByCode(workshopCode),
-      this.teamService.getTeamByNumber(teamNumber),
-      this.scheduleService.getScheduleByCode(normalizedScheduleCode),
       this.actionTypeService.getActionTypeByCode(dto.actionCode),
       this.employeeService.getEntityById(employeeId),
     ]);
@@ -105,18 +88,11 @@ export class EmployeeProductManagementService {
   // Pages: Scan, ManualInput
   async getEmployeeProducts(profile: IProfile): Promise<IEmployeeProduct[]> {
     // Получаем данные сотрудника, который сделал запрос
-    const { employeeId, workshopCode, teamNumber, scheduleCode } = profile;
-
-    // Приводим код графика к каноническому виду («2» → «2-А»)
-    const normalizedScheduleCode = normalizeScheduleCode(
-      scheduleCode as EScheduleCode,
-    );
+    const { employeeId, workshopCode, professionCode } = profile;
 
     // Получаем связянные сущности
-    const [workshop, team, schedule] = await Promise.all([
+    const [workshop] = await Promise.all([
       this.workshopService.getWorkshopByCode(workshopCode),
-      this.teamService.getTeamByNumber(teamNumber),
-      this.scheduleService.getScheduleByCode(normalizedScheduleCode),
     ]);
 
     // Получаем активную смену на данный момент врмени

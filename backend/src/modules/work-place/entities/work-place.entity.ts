@@ -7,6 +7,8 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
+import { EmployeeProduct } from '../../employee-product/entities/employee-product.entity';
+import { EmployeeRailway } from '../../employee-railway/entities/employee-railway.entity';
 import { EmployeeShift } from '../../employee-shift/entities/employee-shift.entity';
 import { Profession } from '../../profession/entities/profession.entity';
 import { Workshop } from '../../workshop/entities/workshop.entity';
@@ -43,4 +45,18 @@ export class Workplace {
   // Связь: одно рабочее место — много смен сотрудника
   @OneToMany(() => EmployeeShift, (employeeShift) => employeeShift.workplace)
   employeeShifts: EmployeeShift[];
+
+  // Связь: одно рабочее место — много записей продукции
+  @OneToMany(
+    () => EmployeeProduct,
+    (employeeProduct) => employeeProduct.workplace,
+  )
+  employeeProducts: EmployeeProduct[];
+
+  // Связь: одно рабочее место — много вагонов
+  @OneToMany(
+    () => EmployeeRailway,
+    (employeeRailway) => employeeRailway.workplace,
+  )
+  employeeRailways: EmployeeRailway[];
 }

@@ -48,36 +48,48 @@ export const getFinishedShift = (): { date: Date; shiftCode: number } => {
   return { date, shiftCode: 1 };
 };
 
-const isSameDay = (a: Date, b: Date): boolean =>
-  a.getUTCFullYear() === b.getUTCFullYear() &&
-  a.getUTCMonth() === b.getUTCMonth() &&
-  a.getUTCDate() === b.getUTCDate();
+// График 2А: цикл 4 дня — смена 1, отдых, смена 2, отдых
+const SHIFT_SCHEDULES: Record<number, Date> = {
+  1: new Date('2026-01-02T00:00:00.000Z'),
+  2: new Date('2026-01-04T00:00:00.000Z'),
+  3: new Date('2026-01-05T00:00:00.000Z'),
+  4: new Date('2026-01-07T00:00:00.000Z'),
+};
 
-// Статус смены бригады относительно активной и завершённой:
-// 'green' — смена бригады сейчас активна,
-// 'blue' — предыдущая (завершившаяся) смена,
-// 'transparent' — выходной или любая другая смена.
-export const getShiftStatus = (
-  shiftCode: number | null,
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const utcMidnight = (d: Date): number =>
+  Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+
+// Какую смену бригада работает на дату: 1, 2 или null (выходной)
+export const getTeamShiftOnDate = (
+  teamNumber: number,
   date: Date,
-): EShiftStatus => {
-  if (shiftCode === null) {
-    return EShiftStatus.NONE; // выходной
-  }
+): number | null => {
+  const start = utcMidnight(SHIFT_SCHEDULES[teamNumber]);
+  const dayDiff = Math.floor((utcMidnight(date) - start) / DAY_MS);
+  if (dayDiff < 0) return null;
 
+  const phase = dayDiff % 4;
+  if (phase === 0) return 1;
+  if (phase === 2) return 2;
+  return null;
+};
+
+export const getShiftStatus = (teamNumber: number): EShiftStatus => {
   const activeShift = getActiveShift();
-  const finishedShift = getFinishedShift();
 
   if (
-    isSameDay(date, activeShift.date) &&
-    shiftCode === activeShift.shiftCode
+    getTeamShiftOnDate(teamNumber, activeShift.date) === activeShift.shiftCode
   ) {
     return EShiftStatus.ACTIVE;
   }
 
+  const finishedShift = getFinishedShift();
+  
   if (
-    isSameDay(date, finishedShift.date) &&
-    shiftCode === finishedShift.shiftCode
+    getTeamShiftOnDate(teamNumber, finishedShift.date) ===
+    finishedShift.shiftCode
   ) {
     return EShiftStatus.FINISHED;
   }

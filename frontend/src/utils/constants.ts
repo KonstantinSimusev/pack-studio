@@ -419,3 +419,23 @@ export const WORK_PLACES_OPTIONS = [
     label: 'Реквизиты',
   },
 ];
+
+export const WORK_PLACES_RAILWAY_OPTIONS = [
+  { value: '', label: 'Не выбрано' },
+  {
+    value: 'Ж/д тупик № 6',
+    label: 'Ж/д тупик № 6',
+  },
+  {
+    value: 'Ж/д тупик № 7',
+    label: 'Ж/д тупик № 7',
+  },
+  {
+    value: 'Ж/д тупик № 8',
+    label: 'Ж/д тупик № 8',
+  },
+  {
+    value: 'Ж/д тупик № 10',
+    label: 'Ж/д тупик № 10',
+  },
+];

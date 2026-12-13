@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { AttendanceTypeModule } from '../attendance-type/attendance-type.module';
 import { EmployeeManagementModule } from '../employee-management/employee-management.module';
 import { EmployeeModule } from '../employee/employee.module';
+import { EmployeeRailwayModule } from '../employee-railway/employee-railway.module';
 import { EmployeeShiftManagementModule } from '../employee-shift-management/employee-shift-management.module';
 import { EmployeeShiftModule } from '../employee-shift/employee-shift.module';
 import { ProfessionModule } from '../profession/profession.module';
@@ -21,6 +22,7 @@ import { ShiftManagementService } from './shift-management.service';
     AttendanceTypeModule,
     EmployeeManagementModule,
     EmployeeModule,
+    EmployeeRailwayModule,
     EmployeeShiftManagementModule,
     EmployeeShiftModule,
     ProfessionModule,

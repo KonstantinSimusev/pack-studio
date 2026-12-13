@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AssignmentModule } from '../assignment/assignment.module';
 import { AttendanceTypeModule } from '../attendance-type/attendance-type.module';
 import { EmployeeModule } from '../employee/employee.module';
 import { EmployeeProductModule } from '../employee-product/employee-product.module';
@@ -13,6 +14,7 @@ import { EmployeeShiftManagementService } from './employee-shift-management.serv
 
 @Module({
   imports: [
+    AssignmentModule,
     AttendanceTypeModule,
     EmployeeModule,
     EmployeeProductModule,

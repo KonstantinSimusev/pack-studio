@@ -11,6 +11,7 @@ import {
 import { CreateEmployeeShiftDto } from './dto/create-employee-shift.dto';
 import { UpdateEmployeeShiftDto } from './dto/update-employee-shift.dto';
 
+import { AssignmentRepository } from '../assignment/assignment.repository';
 import { EmployeeShiftRepository } from '../employee-shift/employee-shift.repository';
 
 import { AttendanceTypeService } from '../attendance-type/attendance-type.service';
@@ -24,6 +25,7 @@ import { WorkplaceService } from '../work-place/work-place.service';
 @Injectable()
 export class EmployeeShiftManagementService {
   constructor(
+    private readonly assignmentRepository: AssignmentRepository,
     private readonly employeeShiftRepository: EmployeeShiftRepository,
     private readonly attendanceTypeService: AttendanceTypeService,
     private readonly employeeProductService: EmployeeProductService,
@@ -103,9 +105,18 @@ export class EmployeeShiftManagementService {
     employeeShift.shiftProfession = shiftProfessionCode;
     employeeShift.attendanceType = attendanceType;
 
-    // Нужна логика обновления!
-    console.log(employeeShift.employee.assignment.currentProfession);
-    console.log(shiftProfessionCode);
+    // Обновляем назначение, если профессия в смене изменилась
+    const currentAssignment = employeeShift.employee.assignment;
+
+    if (
+      currentAssignment.currentProfession.professionCode !==
+      dto.shiftProfessionCode
+    ) {
+      // Перевод на другую позицию в смене: обновляем ТОЛЬКО current-поля.
+      // home-поля (штатная позиция) не трогаем — они остаются как есть.
+      currentAssignment.currentProfession = shiftProfessionCode;
+      await this.assignmentRepository.save(currentAssignment);
+    }
 
     if (dto.workplaceName) {
       // Если рабочее место есть — ищем. Если не найдётся, тут вылетит NotFoundException (как и задумано)
