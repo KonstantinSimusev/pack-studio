@@ -14,11 +14,7 @@ interface IProps {
   onDelete: () => void;
 }
 
-export const EmployeeRailwayCard = ({
-  index,
-  item,
-  onDelete,
-}: IProps) => {
+export const EmployeeRailwayCard = ({ index, item, onDelete }: IProps) => {
   return (
     <div className={styles.card}>
       <div className={styles.topContainer}>
@@ -32,6 +28,7 @@ export const EmployeeRailwayCard = ({
       </div>
 
       <div className={styles.info}>
+        <span className={styles.title}>{item.workplaceName}</span>
         <div className={styles.row}>
           <span className={styles.title}>Номер вагона:</span>
           <span className={styles.text}>{item.railwayNumber}</span>

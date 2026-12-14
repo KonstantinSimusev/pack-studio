@@ -3,9 +3,8 @@
   justify-content: space-between;
   width: 370px;
   margin: 0 auto;
-  padding: 20px 30px;
+  padding: 24px;
   background-color: #2b2b2e;
-  /* border: 1px solid rgba(255 255 255 / 0.1); */
   border-radius: 30px;
   cursor: pointer;
   transition: opacity 0.3s ease;

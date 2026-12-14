@@ -4,17 +4,19 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { EProfessionCode } from '../../shared/enums/enums';
+import { EProfessionCode, EWorkshopCode } from '../../shared/enums/enums';
 
 import {
   IEmployeeRailway,
   IProfile,
+  IReportChart,
   ISuccess,
 } from '../../shared/interfaces/api.interface';
 
 import { CreateEmployeeRailwayDto } from './dto/create-railway-product.dto';
 
 import { EmployeeRailwayRepository } from '../employee-railway/employee-railway.repository';
+import { ReportAreaRepository } from '../report-area/report-area.repository';
 
 import { EmployeeRailwayService } from '../employee-railway/employee-railway.service';
 import { EmployeeService } from '../employee/employee.service';
@@ -26,6 +28,7 @@ import { WorkshopService } from '../workshop/workshop.service';
 export class EmployeeRailwayManagementService {
   constructor(
     private readonly employeeRailwayRepository: EmployeeRailwayRepository,
+    private readonly reportAreaRepository: ReportAreaRepository,
     private readonly employeeRailwayService: EmployeeRailwayService,
     private readonly employeeService: EmployeeService,
     private readonly shiftService: ShiftService,
@@ -86,11 +89,7 @@ export class EmployeeRailwayManagementService {
   // ManualInput Page
   async getEmployeeRailways(profile: IProfile): Promise<IEmployeeRailway[]> {
     // Получаем данные сотрудника, который сделал запрос
-    const { employeeId, workshopCode, professionCode } = profile;
-
-    if (professionCode !== EProfessionCode.STACKER) {
-      return [];
-    }
+    const { employeeId, workshopCode } = profile;
 
     // Получаем связянные сущности
     const [workshop] = await Promise.all([
@@ -118,7 +117,53 @@ export class EmployeeRailwayManagementService {
 
     return employeeRailways.map((railway) => ({
       id: railway.id,
+      workplaceName: railway.workplace.name,
       railwayNumber: railway.railwayNumber,
     }));
+  }
+
+  async buildShipmentChartForShift(
+    workshopId: string,
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<IReportChart[]> {
+    // ВАЖНО!!! При машатабировании нужна логика поиска цеха
+    // Сейчас хардкор
+    // 1. Справочник тупиков из БД (уже отсортирован по areaCode в репо)
+    const shipmentAreas =
+      await this.reportAreaRepository.findShipmentAreasByWorkshopCode(
+        EWorkshopCode.W_LPC11,
+      );
+
+    // 2. Вагоны за смену и подсчёт по полному имени тупика
+    const railways = await this.employeeRailwayRepository.findForShipmentReport(
+      workshopId,
+      shiftDate,
+      shiftCode,
+      teamNumber,
+    );
+
+    const byWorkplace = new Map<string, number>();
+
+    for (const rw of railways) {
+      const name = rw.workplace.name;
+      byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
+    }
+
+    // 3. Перебираем тупики: есть вагоны — count, нет — 0
+    const shipment: IReportChart[] = [];
+
+    for (const area of shipmentAreas) {
+      const count = byWorkplace.get(area.name) ?? 0;
+
+      shipment.push({
+        id: area.id,
+        title: area.shortName, // «Туп 6»
+        count,
+      });
+    }
+
+    return shipment;
   }
 }

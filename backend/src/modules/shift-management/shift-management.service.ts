@@ -34,7 +34,7 @@ import { ReportRepository } from '../report/report.repository';
 import { ShiftRepository } from '../shift/shift.repository';
 
 import { AttendanceTypeService } from '../attendance-type/attendance-type.service';
-import { EmployeeRailwayService } from '../employee-railway/employee-railway.service';
+import { EmployeeRailwayManagementService } from '../employee-railway-management/employee-railway-management.service';
 import { ProfessionService } from '../profession/profession.service';
 import { ScheduleService } from '../schedule/schedule.service';
 import { ShiftService } from '../shift/shift.service';
@@ -50,7 +50,7 @@ export class ShiftManagementService {
     private readonly reportRepository: ReportRepository,
     private readonly shiftRepository: ShiftRepository,
     private readonly attendanceTypeService: AttendanceTypeService,
-    private readonly employeeRailwayService: EmployeeRailwayService,
+    private readonly employeeRailwayManagementService: EmployeeRailwayManagementService,
     private readonly professionService: ProfessionService,
     private readonly scheduleService: ScheduleService,
     private readonly shiftService: ShiftService,
@@ -305,7 +305,7 @@ export class ShiftManagementService {
 
     // --- НОВАЯ ЛОГИКА: берём факт отгрузки напрямую из вагонов ---
     const shipment =
-      await this.employeeRailwayService.buildShipmentChartForShift(
+      await this.employeeRailwayManagementService.buildShipmentChartForShift(
         workshop.id,
         shift.date,
         shift.shiftCode,

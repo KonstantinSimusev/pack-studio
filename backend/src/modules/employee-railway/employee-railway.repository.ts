@@ -26,7 +26,7 @@ export class EmployeeRailwayRepository {
   }
 
   // Pages: Scan, ManualInput
-  // Все вагоны сотрудника, у которых сейчас есть связи со сменой
+  // Все вагоны смены сотрудника — с рабочим местом для вывода
   async findAllByEmployeeShiftId(
     employeeShiftId: string,
   ): Promise<EmployeeRailway[]> {
@@ -34,9 +34,8 @@ export class EmployeeRailwayRepository {
       where: {
         employeeShift: { id: employeeShiftId },
       },
-      order: {
-        createdAt: 'DESC',
-      },
+      relations: ['workplace'],
+      order: { createdAt: 'DESC' }, // свежие вагоны сверху — удобно для ручного ввода
     });
   }
 

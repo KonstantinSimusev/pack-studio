@@ -20,4 +20,17 @@ export class ReportAreaRepository {
       relations: ['reportType', 'workshop'],
     });
   }
+
+  // Все участки типа «отгрузка» для цеха — для построения графика отгрузки
+  async findShipmentAreasByWorkshopCode(
+    workshopCode: string,
+  ): Promise<ReportArea[]> {
+    return this.reportAreaRepository.find({
+      where: {
+        workshop: { workshopCode },
+        reportType: { typeCode: '003_shipment' },
+      },
+      order: { areaCode: 'ASC' }, // 006, 007, 008, 009 — сразу в нужном порядке
+    });
+  }
 }

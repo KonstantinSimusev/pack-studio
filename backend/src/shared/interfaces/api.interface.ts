@@ -295,5 +295,6 @@ export interface IEmployeeProductReport {
 
 export interface IEmployeeRailway {
   id: string;
+  workplaceName: string;
   railwayNumber: number;
 }

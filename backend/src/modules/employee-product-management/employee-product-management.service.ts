@@ -39,7 +39,7 @@ export class EmployeeProductManagementService {
     profile: IProfile,
   ): Promise<ISuccess> {
     // Получаем данные сотрудника, который сделал запрос
-    const { employeeId, workshopCode } = profile;
+    const { employeeId, workshopCode, professionCode } = profile;
 
     // Проверяем дубликат в базе данных
     await this.employeeProductService.hasEmployeeProductDuplicate(
@@ -70,6 +70,13 @@ export class EmployeeProductManagementService {
       );
     }
 
+    // Находим рабочее место 
+    const workplace = await this.workplaceService.getWorkplace(
+      employeeShift.workplace.name,
+      workshopCode,
+      professionCode,
+    );
+
     // Создаем продукцию сотрудника
     await this.employeeProductRepository.create({
       heatNumber: dto.heatNumber,
@@ -78,6 +85,7 @@ export class EmployeeProductManagementService {
       actionType,
       employeeShift,
       employee,
+      workplace,
     });
 
     return {
