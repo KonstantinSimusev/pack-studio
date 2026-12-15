@@ -3,7 +3,9 @@ import { Module } from '@nestjs/common';
 import { ActionTypeModule } from '../action-type/action-type.module';
 import { EmployeeModule } from '../employee/employee.module';
 import { EmployeeProductModule } from '../employee-product/employee-product.module';
+import { ReportAreaModule } from '../report-area/report-area.module';
 import { ShiftModule } from '../shift/shift.module';
+import { WorkplaceModule } from '../work-place/work-place.module';
 import { WorkshopModule } from '../workshop/workshop.module';
 
 import { EmployeeProductManagementController } from './employee-product-management.controller';
@@ -14,7 +16,9 @@ import { EmployeeProductManagementService } from './employee-product-management.
     ActionTypeModule,
     EmployeeModule,
     EmployeeProductModule,
+    ReportAreaModule,
     ShiftModule,
+    WorkplaceModule,
     WorkshopModule,
   ],
   controllers: [EmployeeProductManagementController],

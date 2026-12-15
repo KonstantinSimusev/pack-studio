@@ -21,6 +21,19 @@ export class ReportAreaRepository {
     });
   }
 
+  // Все участки типа «упаковка» для цеха — для построения графика упаковки
+  async findPackAreasByWorkshopCode(
+    workshopCode: string,
+  ): Promise<ReportArea[]> {
+    return this.reportAreaRepository.find({
+      where: {
+        workshop: { workshopCode },
+        reportType: { typeCode: '002_pack' },
+      },
+      order: { areaCode: 'ASC' }, // сразу в нужном порядке
+    });
+  }
+
   // Все участки типа «отгрузка» для цеха — для построения графика отгрузки
   async findShipmentAreasByWorkshopCode(
     workshopCode: string,

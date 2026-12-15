@@ -43,7 +43,7 @@ export class EmployeeProductRepository {
       where: {
         employeeShift: { id: employeeShiftId },
       },
-      relations: ['actionType'],
+      relations: ['actionType', 'workplace'],
       order: {
         createdAt: 'DESC',
       },

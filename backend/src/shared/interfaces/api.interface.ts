@@ -282,6 +282,7 @@ export interface IEmployeeProduct {
   heatNumber: number;
   partyNumber: number;
   productNumber: number;
+  workplaceName: string;
 }
 
 export interface IEmployeeProductReport {
@@ -295,6 +296,6 @@ export interface IEmployeeProductReport {
 
 export interface IEmployeeRailway {
   id: string;
-  workplaceName: string;
   railwayNumber: number;
+  workplaceName: string;
 }

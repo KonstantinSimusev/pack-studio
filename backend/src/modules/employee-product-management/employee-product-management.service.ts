@@ -10,6 +10,7 @@ import {
   IEmployeeProduct,
   IEmployeeProductReport,
   IProfile,
+  IReportChart,
   ISuccess,
 } from '../../shared/interfaces/api.interface';
 
@@ -18,19 +19,23 @@ import { CreateEmployeeProductDto } from './dto/create-employee-product.dto';
 import { EmployeeProductRepository } from '../employee-product/employee-product.repository';
 
 import { ActionTypeService } from '../action-type/action-type.service';
+import { ReportAreaRepository } from '../report-area/report-area.repository';
 import { EmployeeProductService } from '../employee-product/employee-product.service';
 import { EmployeeService } from '../employee/employee.service';
 import { ShiftService } from '../shift/shift.service';
+import { WorkplaceService } from '../work-place/work-place.service';
 import { WorkshopService } from '../workshop/workshop.service';
 
 @Injectable()
 export class EmployeeProductManagementService {
   constructor(
     private readonly employeeProductRepository: EmployeeProductRepository,
+    private readonly reportAreaRepository: ReportAreaRepository,
     private readonly actionTypeService: ActionTypeService,
     private readonly employeeProductService: EmployeeProductService,
     private readonly employeeService: EmployeeService,
     private readonly shiftService: ShiftService,
+    private readonly workplaceService: WorkplaceService,
     private readonly workshopService: WorkshopService,
   ) {}
 
@@ -70,7 +75,13 @@ export class EmployeeProductManagementService {
       );
     }
 
-    // Находим рабочее место 
+    // Для продукции рабочее место обязательно — без него сохранять нельзя
+    if (!employeeShift.workplace) {
+      throw new ConflictException(
+        `Сотруднику с ID ${employeeId} не назначено рабочее место`,
+      );
+    }
+
     const workplace = await this.workplaceService.getWorkplace(
       employeeShift.workplace.name,
       workshopCode,
@@ -96,7 +107,7 @@ export class EmployeeProductManagementService {
   // Pages: Scan, ManualInput
   async getEmployeeProducts(profile: IProfile): Promise<IEmployeeProduct[]> {
     // Получаем данные сотрудника, который сделал запрос
-    const { employeeId, workshopCode, professionCode } = profile;
+    const { employeeId, workshopCode } = profile;
 
     // Получаем связянные сущности
     const [workshop] = await Promise.all([
@@ -142,6 +153,7 @@ export class EmployeeProductManagementService {
       heatNumber: product.heatNumber,
       partyNumber: product.partyNumber,
       productNumber: product.productNumber,
+      workplaceName: product.workplace.name,
     }));
   }
 
@@ -179,4 +191,49 @@ export class EmployeeProductManagementService {
       actionName: product.actionType.name.toLowerCase(),
     }));
   }
+
+  async buildPackChartForShift(
+      workshopId: string,
+      shiftDate: Date,
+      shiftCode: number,
+      teamNumber: number,
+    ): Promise<IReportChart[]> {
+      // ВАЖНО!!! При машатабировании нужна логика поиска цеха
+      // Сейчас хардкор
+      // 1. Справочник упаковки из БД (уже отсортирован по areaCode в репо)
+      const packAreas =
+        await this.reportAreaRepository.findPackAreasByWorkshopCode(
+          EWorkshopCode.W_LPC11,
+        );
+  
+      // 2. Вагоны за смену и подсчёт по полному имени тупика
+      const railways = await this.employeeRailwayRepository.findForShipmentReport(
+        workshopId,
+        shiftDate,
+        shiftCode,
+        teamNumber,
+      );
+  
+      const byWorkplace = new Map<string, number>();
+  
+      for (const pack of packAreas) {
+        const name = pack.workplace.name;
+        byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
+      }
+  
+      // 3. Перебираем тупики: есть вагоны — count, нет — 0
+      const shipment: IReportChart[] = [];
+  
+      for (const area of shipmentAreas) {
+        const count = byWorkplace.get(area.name) ?? 0;
+  
+        shipment.push({
+          id: area.id,
+          title: area.shortName, // «Туп 6»
+          count,
+        });
+      }
+  
+      return shipment;
+    }
 }
