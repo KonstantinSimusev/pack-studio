@@ -86,7 +86,7 @@ export const getShiftStatus = (teamNumber: number): EShiftStatus => {
   }
 
   const finishedShift = getFinishedShift();
-  
+
   if (
     getTeamShiftOnDate(teamNumber, finishedShift.date) ===
     finishedShift.shiftCode
@@ -282,4 +282,13 @@ export const formatFioShort = (
   const i1 = firstName.trim()[0].toUpperCase();
   const i2 = patronymic.trim()[0].toUpperCase();
   return `${lastName.trim()} ${i1}${i2}`;
+};
+
+export const toShortWorkplaceName = (fullName: string): string => {
+  if (fullName.startsWith('1 очередь')) return '1 очередь';
+  if (fullName.startsWith('2 очередь')) return '2 очередь';
+  if (fullName.startsWith('3 очередь')) return '3 очередь';
+  if (fullName.startsWith('Линия упаковки рулонов')) return 'ЛУР';
+
+  return fullName;
 };

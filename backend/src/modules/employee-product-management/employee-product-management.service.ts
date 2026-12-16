@@ -4,7 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { EProfessionCode, EWorkshopCode } from '../../shared/enums/enums';
+import { toShortWorkplaceName } from '../../shared/utils/utils';
+import {
+  EActionCode,
+  EProfessionCode,
+  EWorkshopCode,
+} from '../../shared/enums/enums';
 
 import {
   IEmployeeProduct,
@@ -192,48 +197,51 @@ export class EmployeeProductManagementService {
     }));
   }
 
+  // Team Shift Page
   async buildPackChartForShift(
-      workshopId: string,
-      shiftDate: Date,
-      shiftCode: number,
-      teamNumber: number,
-    ): Promise<IReportChart[]> {
-      // ВАЖНО!!! При машатабировании нужна логика поиска цеха
-      // Сейчас хардкор
-      // 1. Справочник упаковки из БД (уже отсортирован по areaCode в репо)
-      const packAreas =
-        await this.reportAreaRepository.findPackAreasByWorkshopCode(
-          EWorkshopCode.W_LPC11,
-        );
-  
-      // 2. Вагоны за смену и подсчёт по полному имени тупика
-      const railways = await this.employeeRailwayRepository.findForShipmentReport(
+    workshopId: string,
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<IReportChart[]> {
+    // ВАЖНО!!! При машатабировании нужна логика поиска цеха
+    // Сейчас хардкор
+    // 1. Справочник упаковки из БД (уже отсортирован по areaCode в репо)
+    const packAreas =
+      await this.reportAreaRepository.findPackAreasByWorkshopCode(
+        EWorkshopCode.W_LPC11,
+      );
+
+    // 2. Все записи продукции за смену
+    const products =
+      await this.employeeProductRepository.findAllProductsByShift(
         workshopId,
         shiftDate,
         shiftCode,
         teamNumber,
+        EActionCode.PACK,
       );
-  
-      const byWorkplace = new Map<string, number>();
-  
-      for (const pack of packAreas) {
-        const name = pack.workplace.name;
-        byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
-      }
-  
-      // 3. Перебираем тупики: есть вагоны — count, нет — 0
-      const shipment: IReportChart[] = [];
-  
-      for (const area of shipmentAreas) {
-        const count = byWorkplace.get(area.name) ?? 0;
-  
-        shipment.push({
-          id: area.id,
-          title: area.shortName, // «Туп 6»
-          count,
-        });
-      }
-  
-      return shipment;
+    
+    const byWorkplace = new Map<string, number>();
+
+    for (const product of products) {
+      const name = toShortWorkplaceName(product.workplace.name);
+      byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
     }
+
+    // 3. Перебираем участки упаковки: есть продукция — count, нет — 0
+    const pack: IReportChart[] = [];
+
+    for (const area of packAreas) {
+      const count = byWorkplace.get(area.name) ?? 0;
+
+      pack.push({
+        id: area.id,
+        title: area.shortName, // «1 очередь», «2 очередь»…
+        count,
+      });
+    }
+
+    return pack;
+  }
 }

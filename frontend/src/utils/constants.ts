@@ -137,16 +137,6 @@ export const MENU_ITEMS = [
     ],
   },
   {
-    path: '/pack',
-    label: 'Упаковка',
-    accessRules: [
-      {
-        professions: [PROFESSION_CODE.MASTER],
-        workshops: [WORKSHOP_CODE.W_LPC11],
-      },
-    ],
-  },
-  {
     path: '/shipment',
     label: 'Отгрузка',
     accessRules: [

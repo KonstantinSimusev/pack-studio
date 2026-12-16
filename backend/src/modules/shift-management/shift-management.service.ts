@@ -34,6 +34,7 @@ import { ReportRepository } from '../report/report.repository';
 import { ShiftRepository } from '../shift/shift.repository';
 
 import { AttendanceTypeService } from '../attendance-type/attendance-type.service';
+import { EmployeeProductManagementService } from '../employee-product-management/employee-product-management.service';
 import { EmployeeRailwayManagementService } from '../employee-railway-management/employee-railway-management.service';
 import { ProfessionService } from '../profession/profession.service';
 import { ScheduleService } from '../schedule/schedule.service';
@@ -50,6 +51,7 @@ export class ShiftManagementService {
     private readonly reportRepository: ReportRepository,
     private readonly shiftRepository: ShiftRepository,
     private readonly attendanceTypeService: AttendanceTypeService,
+    private readonly employeeProductManagementService: EmployeeProductManagementService,
     private readonly employeeRailwayManagementService: EmployeeRailwayManagementService,
     private readonly professionService: ProfessionService,
     private readonly scheduleService: ScheduleService,
@@ -303,8 +305,17 @@ export class ShiftManagementService {
       return null;
     }
 
-    // --- НОВАЯ ЛОГИКА: берём факт отгрузки напрямую из вагонов ---
-    const shipment =
+    // Берём факт упаковки напрямую из продуктов
+    const pack =
+      await this.employeeProductManagementService.buildPackChartForShift(
+        workshop.id,
+        shift.date,
+        shift.shiftCode,
+        team.teamNumber,
+      );
+
+    // Берём факт отгрузки напрямую из вагонов
+    const fixRailway =
       await this.employeeRailwayManagementService.buildShipmentChartForShift(
         workshop.id,
         shift.date,
@@ -312,8 +323,18 @@ export class ShiftManagementService {
         team.teamNumber,
       );
 
+    // Берём факт переупаковки напрямую из продуктов
+    const repack: IReportChart[] = [];
+
+    // Берём факт установки чехлов напрямую из продуктов
+    const bagCase: IReportChart[] = [];
+
+    // Берём факт припаковки поддонов напрямую из продуктов
+    const fixPallet: IReportChart[] = [];
+
+    // Берем данные из данных, внесенных мастером
     const production: IReportChart[] = [];
-    const pack: IReportChart[] = [];
+    const shipment: IReportChart[] = [];
     const residue: IReportChart[] = [];
 
     const packLocations: IReportLocation[] = [];
@@ -334,8 +355,8 @@ export class ShiftManagementService {
         case '001_production':
           production.push(item);
           break;
-        case '002_pack':
-          pack.push(item);
+        case '003_shipment':
+          shipment.push(item);
           break;
         case '004_residue':
           residue.push(item);
@@ -490,6 +511,10 @@ export class ShiftManagementService {
       production,
       shipment,
       pack,
+      fixRailway,
+      repack,
+      bagCase,
+      fixPallet,
       residue,
       packLocations,
       lurLocations,

@@ -100,6 +100,30 @@ export class EmployeeProductRepository {
     });
   }
 
+  // Все рулоны смены всех работников — с рабочими местами (для графиков и подсчётов)
+  async findAllProductsByShift(
+    workshopId: string,
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+    actionCode: string,
+  ): Promise<EmployeeProduct[]> {
+    return this.employeeProductRepository.find({
+      where: {
+        actionType: { actionCode },
+        employeeShift: {
+          shift: {
+            workshop: { id: workshopId },
+            date: shiftDate,
+            shiftCode,
+            team: { teamNumber },
+          },
+        },
+      },
+      relations: ['workplace'],
+    });
+  }
+
   // 3. CRUD: Update
   // Pages: Scan, ManualInput
   async save(

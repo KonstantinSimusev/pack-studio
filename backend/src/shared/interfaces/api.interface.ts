@@ -247,6 +247,10 @@ export interface IReportList {
   production: IReportChart[];
   shipment: IReportChart[];
   pack: IReportChart[];
+  fixRailway: IReportChart[];
+  repack: IReportChart[];
+  bagCase: IReportChart[];
+  fixPallet: IReportChart[];
   residue: IReportChart[];
   packLocations: IReportLocation[];
   lurLocations: IReportLocation[];
