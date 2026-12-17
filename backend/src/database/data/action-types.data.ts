@@ -1,9 +1,10 @@
 import { IActionType } from '../../shared/interfaces/api.interface';
 
 export const actionTypes: IActionType[] = [
-  { actionCode: 'pack', name: 'Упаковка рулона' },
+  { actionCode: 'outsidePack', name: 'Упаковка рулона' },
+  { actionCode: 'insidePack', name: 'Межцеховая передача' },
   { actionCode: 'repack', name: 'Переупаковка рулона' },
-  { actionCode: 'fix', name: 'Припаковка поддона' },
-  { actionCode: 'case', name: 'Установка чехла' },
-  { actionCode: 'railway', name: 'Раскрепление вагона' },
+  { actionCode: 'fixPallet', name: 'Припаковка поддона' },
+  { actionCode: 'bagCase', name: 'Установка чехла' },
+  { actionCode: 'fixRailway', name: 'Раскрепление вагона' },
 ];

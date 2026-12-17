@@ -7,28 +7,31 @@ export const SHIFT_STATUS = {
 };
 
 export const ACTION_CODE = {
-  PACK: 'pack',
+  OUTSIDE_PACK: 'outsidePack',
+  INSIDE_PACK: 'insidePack',
   REPACK: 'repack',
-  FIX: 'fix',
-  CASE: 'case',
-  RAILWAY: 'railway',
+  FIX_PALLET: 'fixPallet',
+  BAG_CASE: 'bagCase',
+  FIX_RAILWAY: 'fixRailway',
 };
 
 export const SUMMARY_ITEMS_CONFIG = [
-  { actionCode: ACTION_CODE.PACK, label: 'Упаковано рулонов' },
+  { actionCode: ACTION_CODE.OUTSIDE_PACK, label: 'Упаковано рулонов' },
+  { actionCode: ACTION_CODE.INSIDE_PACK, label: 'Межцеховые передачи' },
   { actionCode: ACTION_CODE.REPACK, label: 'Переупаковано рулонов' },
-  { actionCode: ACTION_CODE.FIX, label: 'Припаковано поддонов' },
-  { actionCode: ACTION_CODE.CASE, label: 'Установлено чехлов' },
-  // { actionCode: ACTION_CODE.RAILWAY, label: 'Раскреплено вагонов' },
+  { actionCode: ACTION_CODE.FIX_PALLET, label: 'Припаковано поддонов' },
+  { actionCode: ACTION_CODE.BAG_CASE, label: 'Установлено чехлов' },
+  // { actionCode: ACTION_CODE.FIX_RAILWAY, label: 'Раскреплено вагонов' },
 ];
 
 // полный словарь «код → подпись»: доступ всегда возвращает string
 export const ACTION_LABELS: Record<string, string> = {
-  pack: 'Упаковка рулона',
+  outsidePack: 'Упаковка рулона',
+  insidePack: 'Межцеховая передача',
   repack: 'Переупаковка рулона',
-  fix: 'Припаковка поддона',
-  case: 'Установка чехла',
-  railway: 'Раскрепление вагона',
+  fixPallet: 'Припаковка поддона',
+  bagCase: 'Установка чехла',
+  fixRailway: 'Раскрепление вагона',
 };
 
 export const WORKSHOP_CODE = {
@@ -86,9 +89,10 @@ export const SHIFT_CODE = {
 
 export const REPORT_TYPE_CODE = {
   PRODUCTION: '001_production',
-  PACK: '002_pack',
-  SHIPMENT: '003_shipment',
-  RESIDUE: '004_residue',
+  SHIPMENT: '002_shipment',
+  PACK: '003_pack',
+  FIX: '004_fix',
+  RESIDUE: '005_residue',
 };
 
 // Динамичсекие пути

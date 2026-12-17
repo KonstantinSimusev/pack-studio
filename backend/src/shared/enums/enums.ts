@@ -91,11 +91,12 @@ export enum EAttendanceCode {
 }
 
 export enum EActionCode {
-  PACK = 'pack',
+  OUTSIDE_PACK = 'outsidePack',
+  INSIDE_PACK = 'insidePack',
   REPACK = 'repack',
-  FIX = 'fix',
-  CASE = 'case',
-  RAILWAY = 'railway',
+  FIX_PALLET = 'fixPallet',
+  BAG_CASE = 'bagCase',
+  FIX_RAILWAY = 'fixRailway',
 }
 
 export enum EShiftStatus {

@@ -355,10 +355,10 @@ export class ShiftManagementService {
         case '001_production':
           production.push(item);
           break;
-        case '003_shipment':
+        case '002_shipment':
           shipment.push(item);
           break;
-        case '004_residue':
+        case '005_residue':
           residue.push(item);
           break;
       }

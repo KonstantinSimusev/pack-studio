@@ -219,9 +219,9 @@ export class EmployeeProductManagementService {
         shiftDate,
         shiftCode,
         teamNumber,
-        EActionCode.PACK,
+        EActionCode.OUTSIDE_PACK,
       );
-    
+
     const byWorkplace = new Map<string, number>();
 
     for (const product of products) {
