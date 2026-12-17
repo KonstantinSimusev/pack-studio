@@ -4,7 +4,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { EProfessionCode, EWorkshopCode } from '../../shared/enums/enums';
+import {
+  EProfessionCode,
+  EReportTypeCode,
+  EWorkshopCode,
+} from '../../shared/enums/enums';
 
 import {
   IEmployeeRailway,
@@ -132,8 +136,9 @@ export class EmployeeRailwayManagementService {
     // Сейчас хардкор
     // 1. Справочник тупиков из БД (уже отсортирован по areaCode в репо)
     const shipmentAreas =
-      await this.reportAreaRepository.findShipmentAreasByWorkshopCode(
+      await this.reportAreaRepository.findAreasByWorkshopAndType(
         EWorkshopCode.W_LPC11,
+        EReportTypeCode.SHIPMENT,
       );
 
     // 2. Вагоны за смену и подсчёт по полному имени тупика

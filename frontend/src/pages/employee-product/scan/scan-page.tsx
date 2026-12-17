@@ -144,9 +144,9 @@ export const ScanPage = () => {
             {profile.professionCode === PROFESSION_CODE.PACKER && (
               <>
                 <ScanButton
-                  actionCode={ACTION_CODE.PACK}
-                  label={ACTION_LABELS[ACTION_CODE.PACK]}
-                  onAction={() => handleScan(ACTION_CODE.PACK)}
+                  actionCode={ACTION_CODE.OUTSIDE_PACK}
+                  label={ACTION_LABELS[ACTION_CODE.OUTSIDE_PACK]}
+                  onAction={() => handleScan(ACTION_CODE.OUTSIDE_PACK)}
                 />
 
                 <ScanButton
@@ -156,9 +156,15 @@ export const ScanPage = () => {
                 />
 
                 <ScanButton
-                  actionCode={ACTION_CODE.FIX}
-                  label={ACTION_LABELS[ACTION_CODE.FIX]}
-                  onAction={() => handleScan(ACTION_CODE.FIX)}
+                  actionCode={ACTION_CODE.FIX_PALLET}
+                  label={ACTION_LABELS[ACTION_CODE.FIX_PALLET]}
+                  onAction={() => handleScan(ACTION_CODE.FIX_PALLET)}
+                />
+
+                <ScanButton
+                  actionCode={ACTION_CODE.INSIDE_PACK}
+                  label={ACTION_LABELS[ACTION_CODE.INSIDE_PACK]}
+                  onAction={() => handleScan(ACTION_CODE.INSIDE_PACK)}
                 />
               </>
             )}
@@ -166,17 +172,17 @@ export const ScanPage = () => {
             {(profile.professionCode === PROFESSION_CODE.LEAD_OPERATOR ||
               profile.professionCode === PROFESSION_CODE.OPERATOR) && (
               <ScanButton
-                actionCode={ACTION_CODE.PACK}
-                label={ACTION_LABELS[ACTION_CODE.PACK]}
-                onAction={() => handleScan(ACTION_CODE.PACK)}
+                actionCode={ACTION_CODE.OUTSIDE_PACK}
+                label={ACTION_LABELS[ACTION_CODE.OUTSIDE_PACK]}
+                onAction={() => handleScan(ACTION_CODE.OUTSIDE_PACK)}
               />
             )}
 
             {profile.professionCode === PROFESSION_CODE.STACKER && (
               <ScanButton
-                actionCode={ACTION_CODE.CASE}
-                label={ACTION_LABELS[ACTION_CODE.CASE]}
-                onAction={() => handleScan(ACTION_CODE.CASE)}
+                actionCode={ACTION_CODE.BAG_CASE}
+                label={ACTION_LABELS[ACTION_CODE.BAG_CASE]}
+                onAction={() => handleScan(ACTION_CODE.BAG_CASE)}
               />
             )}
           </div>

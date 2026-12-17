@@ -36,11 +36,12 @@ export const EmployeeProductInfoCard = ({ list }: IProps) => {
               key={item.actionCode}
               className={clsx(
                 styles.summaryItem,
-                item.actionCode === ACTION_CODE.PACK && styles.blue,
+                item.actionCode === ACTION_CODE.OUTSIDE_PACK && styles.blue,
+                item.actionCode === ACTION_CODE.INSIDE_PACK && styles.blue,
                 item.actionCode === ACTION_CODE.REPACK && styles.red,
-                item.actionCode === ACTION_CODE.FIX && styles.yellow,
-                item.actionCode === ACTION_CODE.CASE && styles.yellow,
-                item.actionCode === ACTION_CODE.RAILWAY && styles.blue,
+                item.actionCode === ACTION_CODE.FIX_PALLET && styles.yellow,
+                item.actionCode === ACTION_CODE.BAG_CASE && styles.yellow,
+                item.actionCode === ACTION_CODE.FIX_RAILWAY && styles.blue,
               )}
             >
               <span className={styles.label}>{item.label}:</span>

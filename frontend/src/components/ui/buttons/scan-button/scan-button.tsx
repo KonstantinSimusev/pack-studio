@@ -16,11 +16,12 @@ export const ScanButton = ({ actionCode, label, onAction }: IProps) => {
     <Button
       type='button'
       className={clsx(
-        actionCode === ACTION_CODE.PACK && styles.packButton,
+        actionCode === ACTION_CODE.OUTSIDE_PACK && styles.packButton,
+        actionCode === ACTION_CODE.INSIDE_PACK && styles.packButton,
         actionCode === ACTION_CODE.REPACK && styles.repackButton,
-        actionCode === ACTION_CODE.FIX && styles.fixButton,
-        actionCode === ACTION_CODE.CASE && styles.caseButton,
-        actionCode === ACTION_CODE.RAILWAY && styles.railwayButton,
+        actionCode === ACTION_CODE.FIX_PALLET && styles.fixButton,
+        actionCode === ACTION_CODE.BAG_CASE && styles.caseButton,
+        actionCode === ACTION_CODE.FIX_RAILWAY && styles.railwayButton,
       )}
       onClick={() => onAction(actionCode)}
     >

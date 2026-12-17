@@ -17,7 +17,7 @@ export const ACTION_CODE = {
 
 export const SUMMARY_ITEMS_CONFIG = [
   { actionCode: ACTION_CODE.OUTSIDE_PACK, label: 'Упаковано рулонов' },
-  { actionCode: ACTION_CODE.INSIDE_PACK, label: 'Межцеховые передачи' },
+  { actionCode: ACTION_CODE.INSIDE_PACK, label: 'Межцеховая передача' },
   { actionCode: ACTION_CODE.REPACK, label: 'Переупаковано рулонов' },
   { actionCode: ACTION_CODE.FIX_PALLET, label: 'Припаковано поддонов' },
   { actionCode: ACTION_CODE.BAG_CASE, label: 'Установлено чехлов' },

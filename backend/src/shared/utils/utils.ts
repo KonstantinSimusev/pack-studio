@@ -1,4 +1,5 @@
 import {
+  EActionCode,
   EProfessionCode,
   EScheduleCode,
   EShiftCode,
@@ -284,8 +285,17 @@ export const formatFioShort = (
   return `${lastName.trim()} ${i1}${i2}`;
 };
 
-export const toShortWorkplaceName = (fullName: string): string => {
-  if (fullName.startsWith('1 очередь')) return '1 очередь';
+export const toShortWorkplaceName = (
+  fullName: string,
+  actionCode: EActionCode,
+): string => {
+  if (fullName.startsWith('1 очередь')) {
+    // мп — межцеховая передача, тп — товарная площадка
+    return actionCode === EActionCode.INSIDE_PACK
+      ? '1 очередь, мп'
+      : '1 очередь, тп';
+  }
+
   if (fullName.startsWith('2 очередь')) return '2 очередь';
   if (fullName.startsWith('3 очередь')) return '3 очередь';
   if (fullName.startsWith('Линия упаковки рулонов')) return 'ЛУР';

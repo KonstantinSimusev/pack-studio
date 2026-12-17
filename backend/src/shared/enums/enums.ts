@@ -99,6 +99,17 @@ export enum EActionCode {
   FIX_RAILWAY = 'fixRailway',
 }
 
+export enum EReportTypeCode {
+  PRODUCTION = '001_production',
+  SHIPMENT = '002_shipment',
+  PACK = '003_pack',
+  FIX = '004_fix',
+  RESIDUE = '005_residue',
+  REPACK = '006_repack',
+  BAG_CASE = '007_bagCase',
+  FIX_PALLET = '008_fixPallet',
+}
+
 export enum EShiftStatus {
   ACTIVE = 'active', // смена бригады сейчас активна
   FINISHED = 'finished', // предыдущая (завершившаяся) смена

@@ -8,6 +8,7 @@ import { toShortWorkplaceName } from '../../shared/utils/utils';
 import {
   EActionCode,
   EProfessionCode,
+  EReportTypeCode,
   EWorkshopCode,
 } from '../../shared/enums/enums';
 
@@ -197,51 +198,46 @@ export class EmployeeProductManagementService {
     }));
   }
 
-  // Team Shift Page
-  async buildPackChartForShift(
+  // Team Shift Page — универсальный график по действию (упаковка, переупаковка и т. д.)
+  async buildActionChartForShift(
     workshopId: string,
     shiftDate: Date,
     shiftCode: number,
     teamNumber: number,
+    reportTypeCode: EReportTypeCode,
+    actionCode: EActionCode,
   ): Promise<IReportChart[]> {
-    // ВАЖНО!!! При машатабировании нужна логика поиска цеха
+    // ВАЖНО!!! При масштабировании нужна логика поиска цеха
     // Сейчас хардкор
-    // 1. Справочник упаковки из БД (уже отсортирован по areaCode в репо)
-    const packAreas =
-      await this.reportAreaRepository.findPackAreasByWorkshopCode(
-        EWorkshopCode.W_LPC11,
-      );
 
-    // 2. Все записи продукции за смену
+    // 1. Справочник участков из БД (уже отсортирован по areaCode в репо)
+    const areas = await this.reportAreaRepository.findAreasByWorkshopAndType(
+      EWorkshopCode.W_LPC11,
+      reportTypeCode,
+    );
+
+    // 2. Все записи продукции за смену по действию
     const products =
       await this.employeeProductRepository.findAllProductsByShift(
         workshopId,
         shiftDate,
         shiftCode,
         teamNumber,
-        EActionCode.OUTSIDE_PACK,
+        actionCode,
       );
 
     const byWorkplace = new Map<string, number>();
 
     for (const product of products) {
-      const name = toShortWorkplaceName(product.workplace.name);
+      const name = toShortWorkplaceName(product.workplace.name, actionCode);
       byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
     }
 
-    // 3. Перебираем участки упаковки: есть продукция — count, нет — 0
-    const pack: IReportChart[] = [];
-
-    for (const area of packAreas) {
-      const count = byWorkplace.get(area.name) ?? 0;
-
-      pack.push({
-        id: area.id,
-        title: area.shortName, // «1 очередь», «2 очередь»…
-        count,
-      });
-    }
-
-    return pack;
+    // 3. Перебираем участки: есть продукция — count, нет — 0
+    return areas.map((area) => ({
+      id: area.id,
+      title: area.shortName,
+      count: byWorkplace.get(area.name) ?? 0,
+    }));
   }
 }

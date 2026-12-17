@@ -106,13 +106,59 @@ export const TeamShiftPage = () => {
           </div>
 
           <div className={styles.chart}>
+            <span className={styles.title}>Отгрузка, ваг</span>
+            <Chart list={list.shipment} emptyLabel='Нет отгрузки' />
+          </div>
+        </div>
+
+        <div className={styles.chartContainer}>
+          <div className={styles.header}>
+            <span
+              className={styles.workshopName}
+            >{`УУМ ${list.workshopName}`}</span>
+            <div className={styles.shift}>
+              <span>{formatDayShortMonth(list.shiftDate)},</span>
+              <span>{`см ${list.shiftCode}`},</span>
+              <span>{`бр ${list.teamNumber}`}</span>
+            </div>
+          </div>
+
+          <div className={styles.chart}>
             <span className={styles.title}>Упаковка, шт</span>
             <Chart list={list.pack} emptyLabel='Нет упаковки' />
           </div>
 
           <div className={styles.chart}>
-            <span className={styles.title}>Отгрузка, ваг</span>
-            <Chart list={list.shipment} emptyLabel='Нет отгрузки' />
+            <span className={styles.title}>Раскрепление, ваг</span>
+            <Chart list={list.fixRailway} emptyLabel='Нет раскрепления' />
+          </div>
+        </div>
+
+        <div className={styles.chartContainer}>
+          <div className={styles.header}>
+            <span
+              className={styles.workshopName}
+            >{`УУМ ${list.workshopName}`}</span>
+            <div className={styles.shift}>
+              <span>{formatDayShortMonth(list.shiftDate)},</span>
+              <span>{`см ${list.shiftCode}`},</span>
+              <span>{`бр ${list.teamNumber}`}</span>
+            </div>
+          </div>
+
+          <div className={styles.chart}>
+            <span className={styles.title}>Переупаковка, шт</span>
+            <Chart list={list.repack} emptyLabel='Нет переупаковки' />
+          </div>
+
+          <div className={styles.chart}>
+            <span className={styles.title}>Установка чехлов, шт</span>
+            <Chart list={list.bagCase} emptyLabel='Нет устновки чехлов' />
+          </div>
+
+          <div className={styles.chart}>
+            <span className={styles.title}>Припаковка поддонов, шт</span>
+            <Chart list={list.fixPallet} emptyLabel='Нет припаковки поддонов' />
           </div>
 
           <div className={styles.chart}>

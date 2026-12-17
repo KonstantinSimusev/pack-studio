@@ -8,7 +8,9 @@ import {
 } from '../../shared/utils/utils';
 
 import {
+  EActionCode,
   EAttendanceCode,
+  EReportTypeCode,
   EScheduleCode,
   EWorkshopCode,
 } from '../../shared/enums/enums';
@@ -307,11 +309,46 @@ export class ShiftManagementService {
 
     // Берём факт упаковки напрямую из продуктов
     const pack =
-      await this.employeeProductManagementService.buildPackChartForShift(
+      await this.employeeProductManagementService.buildActionChartForShift(
         workshop.id,
         shift.date,
         shift.shiftCode,
         team.teamNumber,
+        EReportTypeCode.PACK,
+        EActionCode.OUTSIDE_PACK,
+      );
+
+    // Берём факт переупаковки напрямую из продуктов
+    const repack =
+      await this.employeeProductManagementService.buildActionChartForShift(
+        workshop.id,
+        shift.date,
+        shift.shiftCode,
+        team.teamNumber,
+        EReportTypeCode.REPACK,
+        EActionCode.REPACK,
+      );
+
+    // Берём факт установки чехлов напрямую из продуктов
+    const bagCase =
+      await this.employeeProductManagementService.buildActionChartForShift(
+        workshop.id,
+        shift.date,
+        shift.shiftCode,
+        team.teamNumber,
+        EReportTypeCode.BAG_CASE,
+        EActionCode.BAG_CASE,
+      );
+
+    // Берём факт припаковки поддонов напрямую из продуктов
+    const fixPallet =
+      await this.employeeProductManagementService.buildActionChartForShift(
+        workshop.id,
+        shift.date,
+        shift.shiftCode,
+        team.teamNumber,
+        EReportTypeCode.FIX_PALLET,
+        EActionCode.FIX_PALLET,
       );
 
     // Берём факт отгрузки напрямую из вагонов
@@ -322,15 +359,6 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
       );
-
-    // Берём факт переупаковки напрямую из продуктов
-    const repack: IReportChart[] = [];
-
-    // Берём факт установки чехлов напрямую из продуктов
-    const bagCase: IReportChart[] = [];
-
-    // Берём факт припаковки поддонов напрямую из продуктов
-    const fixPallet: IReportChart[] = [];
 
     // Берем данные из данных, внесенных мастером
     const production: IReportChart[] = [];

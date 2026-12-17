@@ -4,15 +4,15 @@ export const reportAreas: IReportArea[] = [
   // production
   {
     areaCode: '001_STAN_2000_INSIDE',
-    shortName: 'СТАН-МЦ',
-    name: 'СТАН-2000-МЦ',
+    shortName: 'СТ-МП',
+    name: 'СТАН-2000-МП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '001_production',
   },
   {
     areaCode: '002_STAN_2000_OUTSIDE',
-    shortName: 'СТАН-Т',
-    name: 'СТАН-2000-Т',
+    shortName: 'СТ-ТП',
+    name: 'СТАН-2000-ТП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '001_production',
   },
@@ -76,15 +76,15 @@ export const reportAreas: IReportArea[] = [
   // pack
   {
     areaCode: '011_OCH_01',
-    shortName: '1 оч (мц)',
-    name: '1 очередь (мц)',
+    shortName: '1 оч, МП',
+    name: '1 очередь, МП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '003_pack',
   },
   {
     areaCode: '012_OCH_01',
-    shortName: '1 оч (т)',
-    name: '1 очередь (т)',
+    shortName: '1 оч, ТП',
+    name: '1 очередь, ТП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '003_pack',
   },
@@ -141,15 +141,15 @@ export const reportAreas: IReportArea[] = [
   // residue
   {
     areaCode: '020_OCH_01',
-    shortName: '1 оч (мц)',
-    name: '1 очередь (мц)',
+    shortName: '1 оч, МП',
+    name: '1 очередь, МП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '005_residue',
   },
   {
     areaCode: '021_OCH_01',
-    shortName: '1 оч (т)',
-    name: '1 очередь (т)',
+    shortName: '1 оч, ТП',
+    name: '1 очередь, ТП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '005_residue',
   },
@@ -166,5 +166,71 @@ export const reportAreas: IReportArea[] = [
     name: '3 очередь',
     workshopCode: 'W_LPC11',
     reportTypeCode: '005_residue',
+  },
+  // repack
+  {
+    areaCode: '024_OCH_01',
+    shortName: '1 оч',
+    name: '1 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '006_repack',
+  },
+  {
+    areaCode: '025_OCH_02',
+    shortName: '2 оч',
+    name: '2 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '006_repack',
+  },
+  {
+    areaCode: '026_OCH_03',
+    shortName: '3 оч',
+    name: '3 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '006_repack',
+  },
+  // bagCase
+  {
+    areaCode: '027_OCH_01',
+    shortName: '1 оч',
+    name: '1 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '007_bagCase',
+  },
+  {
+    areaCode: '028_OCH_02',
+    shortName: '2 оч',
+    name: '2 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '007_bagCase',
+  },
+  {
+    areaCode: '029_OCH_03',
+    shortName: '3 оч',
+    name: '3 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '007_bagCase',
+  },
+  // fixPallet
+  {
+    areaCode: '030_OCH_01',
+    shortName: '1 оч',
+    name: '1 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '008_fixPallet',
+  },
+  {
+    areaCode: '031_OCH_02',
+    shortName: '2 оч',
+    name: '2 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '008_fixPallet',
+  },
+  {
+    areaCode: '032_OCH_03',
+    shortName: '3 оч',
+    name: '3 очередь',
+    workshopCode: 'W_LPC11',
+    reportTypeCode: '008_fixPallet',
   },
 ];

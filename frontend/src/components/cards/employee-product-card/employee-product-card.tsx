@@ -23,11 +23,12 @@ export const EmployeeProductCard = ({ index, product, onDelete }: IProps) => {
           <span
             className={clsx(
               styles.index,
-              product.actionCode === ACTION_CODE.PACK && styles.blue,
+              product.actionCode === ACTION_CODE.OUTSIDE_PACK && styles.blue,
+              product.actionCode === ACTION_CODE.INSIDE_PACK && styles.blue,
               product.actionCode === ACTION_CODE.REPACK && styles.red,
-              product.actionCode === ACTION_CODE.FIX && styles.yellow,
-              product.actionCode === ACTION_CODE.CASE && styles.yellow,
-              product.actionCode === ACTION_CODE.RAILWAY && styles.blue,
+              product.actionCode === ACTION_CODE.FIX_PALLET && styles.yellow,
+              product.actionCode === ACTION_CODE.BAG_CASE && styles.yellow,
+              product.actionCode === ACTION_CODE.FIX_RAILWAY && styles.blue,
             )}
           >
             № {index}

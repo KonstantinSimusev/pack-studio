@@ -2,6 +2,7 @@ import { Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { EReportTypeCode, EWorkshopCode } from '../../shared/enums/enums';
 import { ReportArea } from './entities/report-area.entity';
 
 @Injectable()
@@ -21,29 +22,17 @@ export class ReportAreaRepository {
     });
   }
 
-  // Все участки типа «упаковка» для цеха — для построения графика упаковки
-  async findPackAreasByWorkshopCode(
-    workshopCode: string,
+  // Возвращает участки по цеху и типу, отсортированные по areaCode
+  async findAreasByWorkshopAndType(
+    workshopCode: EWorkshopCode,
+    typeCode: EReportTypeCode,
   ): Promise<ReportArea[]> {
     return this.reportAreaRepository.find({
       where: {
         workshop: { workshopCode },
-        reportType: { typeCode: '002_pack' },
+        reportType: { typeCode },
       },
-      order: { areaCode: 'ASC' }, // сразу в нужном порядке
-    });
-  }
-
-  // Все участки типа «отгрузка» для цеха — для построения графика отгрузки
-  async findShipmentAreasByWorkshopCode(
-    workshopCode: string,
-  ): Promise<ReportArea[]> {
-    return this.reportAreaRepository.find({
-      where: {
-        workshop: { workshopCode },
-        reportType: { typeCode: '003_shipment' },
-      },
-      order: { areaCode: 'ASC' }, // 006, 007, 008, 009 — сразу в нужном порядке
+      order: { areaCode: 'ASC' },
     });
   }
 }
