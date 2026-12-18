@@ -1,6 +1,7 @@
 import {
   EActionCode,
   EProfessionCode,
+  EReportTypeCode,
   EScheduleCode,
   EShiftCode,
   EShiftStatus,
@@ -290,10 +291,11 @@ export const toShortWorkplaceName = (
   actionCode: EActionCode,
 ): string => {
   if (fullName.startsWith('1 очередь')) {
-    // мп — межцеховая передача, тп — товарная площадка
-    return actionCode === EActionCode.INSIDE_PACK
-      ? '1 очередь, мп'
-      : '1 очередь, тп';
+    // Упаковка раскладывает первую очередь: мп — межцеховая передача, тп — товарная площадка.
+    // Остальные действия (переупаковка, чехлы, поддоны) считают её одной очередью
+    if (actionCode === EActionCode.INSIDE_PACK) return '1 очередь, МП';
+    if (actionCode === EActionCode.OUTSIDE_PACK) return '1 очередь, ТП';
+    return '1 очередь';
   }
 
   if (fullName.startsWith('2 очередь')) return '2 очередь';
@@ -302,3 +304,20 @@ export const toShortWorkplaceName = (
 
   return fullName;
 };
+
+// Тип рапорта → действия продукции, из которых считается график
+// export const getActionsByReportType = (
+//   reportTypeCode: EReportTypeCode,
+// ): EActionCode[] => {
+//   const ACTIONS_BY_REPORT_TYPE: Record<EReportTypeCode, EActionCode[]> = {
+//     [EReportTypeCode.PACK]: [
+//       EActionCode.INSIDE_PACK,
+//       EActionCode.OUTSIDE_PACK,
+//     ],
+//     [EReportTypeCode.REPACK]: [EActionCode.REPACK],
+//     [EReportTypeCode.BAG_CASE]: [EActionCode.BAG_CASE],
+//     [EReportTypeCode.FIX_PALLET]: [EActionCode.FIX_PALLET],
+//   };
+
+//   return ACTIONS_BY_REPORT_TYPE[reportTypeCode];
+// };

@@ -31,11 +31,24 @@ export class EmployeeProductService {
       productNumber,
     );
 
-    // Блокируем только повтор того же самого действия
-    const hasDuplicate = products.some(
-      (product) => product.actionType.actionCode === actionCode,
-    );
+    // Действия упаковки, которые не могут сохранить один и тот же рулон
+    const PACK_ACTION_CODES: EActionCode[] = [
+      EActionCode.OUTSIDE_PACK,
+      EActionCode.INSIDE_PACK,
+    ];
 
+    const isPackAction = PACK_ACTION_CODES.includes(actionCode as EActionCode);
+
+    // Для упаковки/передачи блокируем, если рулон уже в любом из этих двух действий.
+    // Для остальных — блокируем только повтор того же самого действия.
+    const hasDuplicate = products.some((product) => {
+      const existingCode = product.actionType.actionCode as EActionCode;
+
+      return isPackAction
+        ? PACK_ACTION_CODES.includes(existingCode)
+        : existingCode === actionCode;
+    });
+    
     if (hasDuplicate) {
       throw new ConflictException('Рулон уже сохранён');
     }
