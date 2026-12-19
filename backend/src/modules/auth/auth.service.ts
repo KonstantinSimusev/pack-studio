@@ -257,6 +257,15 @@ export class AuthService {
     const employee = account.employee;
     const assignment = employee.assignment;
 
+    // Последняя смена сотрудника с заполненным рабочим местом
+    const workplaceName =
+      employee.employeeShifts
+        ?.filter((es) => es.workplace)
+        .sort(
+          (a, b) =>
+            new Date(b.shift.date).getTime() - new Date(a.shift.date).getTime(),
+        )[0]?.workplace?.name ?? null;
+
     return {
       employeeId: employee.id,
       lastName: employee.lastName,
@@ -271,6 +280,7 @@ export class AuthService {
       scheduleCode: assignment.currentSchedule.scheduleCode,
       scheduleName: assignment.currentSchedule.name,
       hasAccess: assignment.isActive,
+      workplaceName,
     };
   }
 

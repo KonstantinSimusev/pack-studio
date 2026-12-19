@@ -71,5 +71,7 @@ export class AccountRepository {
     'employee.assignment.currentTeam',
     'employee.assignment.currentProfession',
     'employee.assignment.currentSchedule',
+    'employee.employeeShifts.shift',
+    'employee.employeeShifts.workplace',
   ];
 }

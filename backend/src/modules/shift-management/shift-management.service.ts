@@ -315,7 +315,7 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.PACK,
-        EActionCode.OUTSIDE_PACK,
+        // EActionCode.OUTSIDE_PACK,
       );
 
     // Берём факт переупаковки напрямую из продуктов
@@ -326,7 +326,7 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.REPACK,
-        EActionCode.REPACK,
+        // EActionCode.REPACK,
       );
 
     // Берём факт установки чехлов напрямую из продуктов
@@ -337,7 +337,7 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.BAG_CASE,
-        EActionCode.BAG_CASE,
+        // EActionCode.BAG_CASE,
       );
 
     // Берём факт припаковки поддонов напрямую из продуктов
@@ -348,7 +348,7 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.FIX_PALLET,
-        EActionCode.FIX_PALLET,
+        // EActionCode.FIX_PALLET,
       );
 
     // Берём факт отгрузки напрямую из вагонов

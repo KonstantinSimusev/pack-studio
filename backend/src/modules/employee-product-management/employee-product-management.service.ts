@@ -4,7 +4,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { toShortWorkplaceName } from '../../shared/utils/utils';
+import {
+  getActionsByReportType,
+  getAreasTypeByReportType,
+  toShortWorkplaceName,
+} from '../../shared/utils/utils';
+
 import {
   EActionCode,
   EProfessionCode,
@@ -22,10 +27,13 @@ import {
 
 import { CreateEmployeeProductDto } from './dto/create-employee-product.dto';
 
+import { EmployeeProduct } from '../employee-product/entities/employee-product.entity';
+
 import { EmployeeProductRepository } from '../employee-product/employee-product.repository';
+import { EmployeeShiftRepository } from '../employee-shift/employee-shift.repository';
+import { ReportAreaRepository } from '../report-area/report-area.repository';
 
 import { ActionTypeService } from '../action-type/action-type.service';
-import { ReportAreaRepository } from '../report-area/report-area.repository';
 import { EmployeeProductService } from '../employee-product/employee-product.service';
 import { EmployeeService } from '../employee/employee.service';
 import { ShiftService } from '../shift/shift.service';
@@ -36,6 +44,7 @@ import { WorkshopService } from '../workshop/workshop.service';
 export class EmployeeProductManagementService {
   constructor(
     private readonly employeeProductRepository: EmployeeProductRepository,
+    private readonly employeeShiftRepository: EmployeeShiftRepository,
     private readonly reportAreaRepository: ReportAreaRepository,
     private readonly actionTypeService: ActionTypeService,
     private readonly employeeProductService: EmployeeProductService,
@@ -59,6 +68,9 @@ export class EmployeeProductManagementService {
       dto.partyNumber,
       dto.productNumber,
     );
+
+    // Проверяем рабочее место: МП разрешена только на 1 очереди
+    await this.assertInsidePackWorkplace(employeeId, dto.actionCode);
 
     // Получаем связянные сущности
     const [workshop, actionType, employee] = await Promise.all([
@@ -205,39 +217,72 @@ export class EmployeeProductManagementService {
     shiftCode: number,
     teamNumber: number,
     reportTypeCode: EReportTypeCode,
-    actionCode: EActionCode,
   ): Promise<IReportChart[]> {
     // ВАЖНО!!! При масштабировании нужна логика поиска цеха
     // Сейчас хардкор
 
-    // 1. Справочник участков из БД (уже отсортирован по areaCode в репо)
+    // 1. Справочник участков из БД
     const areas = await this.reportAreaRepository.findAreasByWorkshopAndType(
       EWorkshopCode.W_LPC11,
-      reportTypeCode,
+      getAreasTypeByReportType(reportTypeCode),
     );
 
-    // 2. Все записи продукции за смену по действию
-    const products =
-      await this.employeeProductRepository.findAllProductsByShift(
-        workshopId,
-        shiftDate,
-        shiftCode,
-        teamNumber,
-        actionCode,
-      );
+    // 2. Действия продукции, из которых считается этот тип рапорта
+    const actionCodes = getActionsByReportType(reportTypeCode);
+
+    // 3. Продукция: по одному запросу на каждое действие, результаты складываем
+    const products: EmployeeProduct[] = [];
+
+    for (const actionCode of actionCodes) {
+      const byAction =
+        await this.employeeProductRepository.findAllProductsByShift(
+          workshopId,
+          shiftDate,
+          shiftCode,
+          teamNumber,
+          actionCode,
+        );
+
+      products.push(...byAction);
+    }
 
     const byWorkplace = new Map<string, number>();
 
     for (const product of products) {
-      const name = toShortWorkplaceName(product.workplace.name, actionCode);
+      const name = toShortWorkplaceName(
+        product.workplace.name,
+        product.actionType.actionCode as EActionCode,
+      );
       byWorkplace.set(name, (byWorkplace.get(name) || 0) + 1);
     }
 
-    // 3. Перебираем участки: есть продукция — count, нет — 0
+    // 4. Перебираем участки: есть продукция — count, нет — 0
     return areas.map((area) => ({
       id: area.id,
       title: area.shortName,
       count: byWorkplace.get(area.name) ?? 0,
     }));
+  }
+
+  // Межцеховая передача возможна только на 1 очереди (СТАН-2000)
+  private async assertInsidePackWorkplace(
+    employeeId: string,
+    actionCode: string,
+  ): Promise<void> {
+    // Для остальных действий проверка не нужна
+    if (actionCode !== EActionCode.INSIDE_PACK) {
+      return;
+    }
+
+    // Рабочее место, где доступна межцеховая передача
+    const INSIDE_PACK_WORKPLACE_NAME = '1 очередь: СТАН-2000';
+
+    const lastShift =
+      await this.employeeShiftRepository.findLastByEmployeeId(employeeId);
+
+    // Нет смены или смена без рабочего места — МП тоже нельзя
+    if (lastShift?.workplace?.name !== INSIDE_PACK_WORKPLACE_NAME) {
+      throw new ConflictException('МП только на 1 оч');
+    }
   }
 }

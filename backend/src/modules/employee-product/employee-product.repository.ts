@@ -120,7 +120,7 @@ export class EmployeeProductRepository {
           },
         },
       },
-      relations: ['workplace'],
+      relations: ['actionType', 'workplace'],
     });
   }
 

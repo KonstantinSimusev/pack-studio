@@ -433,3 +433,6 @@ export const WORK_PLACES_RAILWAY_OPTIONS = [
     label: 'Ж/д тупик № 10',
   },
 ];
+
+// Рабочее место, где доступна межцеховая передача (внутренняя упаковка)
+export const INSIDE_PACK_WORKPLACE_NAME = '1 очередь: СТАН-2000';

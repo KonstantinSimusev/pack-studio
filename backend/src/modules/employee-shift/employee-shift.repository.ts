@@ -33,6 +33,19 @@ export class EmployeeShiftRepository {
     });
   }
 
+  // Последняя смена сотрудника — для проверки рабочего места при межцеховой передаче
+  async findLastByEmployeeId(
+    employeeId: string,
+  ): Promise<EmployeeShift | null> {
+    return this.employeeShiftRepository.findOne({
+      where: { employee: { id: employeeId } },
+      order: {
+        shift: { date: 'DESC', shiftCode: 'DESC' }, // ночь той же даты позже дня
+      },
+      relations: ['employee', 'shift', 'workplace'],
+    });
+  }
+
   // 3. CRUD: Update
   async save(employeeShift: EmployeeShift): Promise<EmployeeShift> {
     return this.employeeShiftRepository.save(employeeShift);

@@ -3,6 +3,7 @@ import { useContext, useEffect } from 'react';
 import {
   ACTION_CODE,
   ACTION_LABELS,
+  INSIDE_PACK_WORKPLACE_NAME,
   PROFESSION_CODE,
 } from '../../../utils/constants';
 
@@ -147,11 +148,13 @@ export const ManualInputPage = () => {
               onAction={() => handleOpenManualInput(ACTION_CODE.FIX_PALLET)}
             />
 
-            <ScanButton
-              actionCode={ACTION_CODE.INSIDE_PACK}
-              label={ACTION_LABELS[ACTION_CODE.INSIDE_PACK]}
-              onAction={() => handleOpenManualInput(ACTION_CODE.INSIDE_PACK)}
-            />
+            {profile.workplaceName === INSIDE_PACK_WORKPLACE_NAME && (
+              <ScanButton
+                actionCode={ACTION_CODE.INSIDE_PACK}
+                label={ACTION_LABELS[ACTION_CODE.INSIDE_PACK]}
+                onAction={() => handleOpenManualInput(ACTION_CODE.INSIDE_PACK)}
+              />
+            )}
           </>
         )}
 

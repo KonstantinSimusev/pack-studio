@@ -306,18 +306,25 @@ export const toShortWorkplaceName = (
 };
 
 // Тип рапорта → действия продукции, из которых считается график
-// export const getActionsByReportType = (
-//   reportTypeCode: EReportTypeCode,
-// ): EActionCode[] => {
-//   const ACTIONS_BY_REPORT_TYPE: Record<EReportTypeCode, EActionCode[]> = {
-//     [EReportTypeCode.PACK]: [
-//       EActionCode.INSIDE_PACK,
-//       EActionCode.OUTSIDE_PACK,
-//     ],
-//     [EReportTypeCode.REPACK]: [EActionCode.REPACK],
-//     [EReportTypeCode.BAG_CASE]: [EActionCode.BAG_CASE],
-//     [EReportTypeCode.FIX_PALLET]: [EActionCode.FIX_PALLET],
-//   };
+export const getActionsByReportType = (
+  reportTypeCode: EReportTypeCode,
+): EActionCode[] => {
+  const ACTIONS_BY_REPORT_TYPE = {
+    [EReportTypeCode.PACK]: [EActionCode.INSIDE_PACK, EActionCode.OUTSIDE_PACK],
+    [EReportTypeCode.REPACK]: [EActionCode.REPACK],
+    [EReportTypeCode.BAG_CASE]: [EActionCode.BAG_CASE],
+    [EReportTypeCode.FIX_PALLET]: [EActionCode.FIX_PALLET],
+  };
 
-//   return ACTIONS_BY_REPORT_TYPE[reportTypeCode];
-// };
+  return ACTIONS_BY_REPORT_TYPE[reportTypeCode];
+};
+
+// Тип отчёта → справочник участков для графика.
+// Чехлы ставят в ж/д тупиках — участки берём от раскрепления,
+// пока у типа чехлов нет собственного справочника в report_areas
+export const getAreasTypeByReportType = (
+  reportTypeCode: EReportTypeCode,
+): EReportTypeCode =>
+  reportTypeCode === EReportTypeCode.BAG_CASE
+    ? EReportTypeCode.FIX
+    : reportTypeCode;

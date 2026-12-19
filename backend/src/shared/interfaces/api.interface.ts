@@ -111,6 +111,7 @@ export interface IProfile {
   scheduleCode: string;
   scheduleName: string;
   hasAccess: boolean;
+  workplaceName: string | null;
 }
 
 export interface IEmployeeInfo {

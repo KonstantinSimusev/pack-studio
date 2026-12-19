@@ -3,7 +3,7 @@ import { Controller, Param, Put, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/guards/auth.guard';
 
 import { EmployeeIdDto } from './dto/employee-id.dto';
-import { IAccountInfo, IProfile } from '../../shared/interfaces/api.interface';
+import { IAccountInfo } from '../../shared/interfaces/api.interface';
 
 import { EmployeeAccountService } from './employee-account.service';
 
