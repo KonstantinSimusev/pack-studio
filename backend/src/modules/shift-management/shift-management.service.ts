@@ -315,7 +315,6 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.PACK,
-        // EActionCode.OUTSIDE_PACK,
       );
 
     // Берём факт переупаковки напрямую из продуктов
@@ -326,7 +325,6 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.REPACK,
-        // EActionCode.REPACK,
       );
 
     // Берём факт установки чехлов напрямую из продуктов
@@ -337,7 +335,6 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.BAG_CASE,
-        // EActionCode.BAG_CASE,
       );
 
     // Берём факт припаковки поддонов напрямую из продуктов
@@ -348,7 +345,6 @@ export class ShiftManagementService {
         shift.shiftCode,
         team.teamNumber,
         EReportTypeCode.FIX_PALLET,
-        // EActionCode.FIX_PALLET,
       );
 
     // Берём факт отгрузки напрямую из вагонов
@@ -413,9 +409,9 @@ export class ShiftManagementService {
     // Упаковка: профессия одна — PACKER, место берем по рабочему месту.
     // Ключ — полное название из таблицы рабочих мест, значение — короткое для вывода
     const PACK_WORKPLACE_TO_NAME: Record<string, string> = {
-      '1 очередь: СТАН-2000': '1 очередь',
-      '2 очередь: АНГЦ + АНО-ГЦ + АИ': '2 очередь',
-      '3 очередь: АНГЦ-3': '3 очередь',
+      '1 очередь': '1 очередь',
+      '2 очередь': '2 очередь',
+      '3 очередь': '3 очередь',
     };
 
     // Явка и отсутствия — из смен сотрудников

@@ -300,7 +300,7 @@ export const toShortWorkplaceName = (
 
   if (fullName.startsWith('2 очередь')) return '2 очередь';
   if (fullName.startsWith('3 очередь')) return '3 очередь';
-  if (fullName.startsWith('Линия упаковки рулонов')) return 'ЛУР';
+  if (fullName.startsWith('ЛУР')) return 'ЛУР';
 
   return fullName;
 };

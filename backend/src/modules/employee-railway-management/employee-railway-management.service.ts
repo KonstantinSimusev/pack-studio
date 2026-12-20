@@ -93,7 +93,12 @@ export class EmployeeRailwayManagementService {
   // ManualInput Page
   async getEmployeeRailways(profile: IProfile): Promise<IEmployeeRailway[]> {
     // Получаем данные сотрудника, который сделал запрос
-    const { employeeId, workshopCode } = profile;
+    const { employeeId, workshopCode, professionCode } = profile;
+
+    // Вагоны только для штабелировщиков — остальным отказ
+    if (professionCode !== EProfessionCode.STACKER) {
+      return [];
+    }
 
     // Получаем связянные сущности
     const [workshop] = await Promise.all([
@@ -103,9 +108,11 @@ export class EmployeeRailwayManagementService {
     // Получаем активную смену на данный момент врмени
     const shift = await this.shiftService.getActiveShift(workshop.id);
 
-    // Находим смену сотрудника
+    // Находим смену сотрудника под его текущую профессию
     const employeeShift = shift.employeeShifts.find(
-      (item) => item.employee.id === employeeId,
+      (item) =>
+        item.employee.id === employeeId &&
+        item.shiftProfession.professionCode === profile.professionCode,
     );
 
     // Проверяем смену на актуальность

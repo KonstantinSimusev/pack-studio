@@ -37,6 +37,21 @@
   font-size: 18px;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  background-color: #5f6368;
+  color: #fff;
+}
+
 .shift {
   display: flex;
   gap: 6px;

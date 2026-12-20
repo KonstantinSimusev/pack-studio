@@ -14,6 +14,7 @@ import {
   EActionCode,
   EProfessionCode,
   EReportTypeCode,
+  EWorkplaceCode,
   EWorkshopCode,
 } from '../../shared/enums/enums';
 
@@ -137,7 +138,9 @@ export class EmployeeProductManagementService {
 
     // Находим смену сотрудника
     const employeeShift = shift.employeeShifts.find(
-      (item) => item.employee.id === employeeId,
+      (item) =>
+        item.employee.id === employeeId &&
+        item.shiftProfession.professionCode === profile.professionCode,
     );
 
     // Проверяем последнюю смену на актуальность
@@ -165,7 +168,18 @@ export class EmployeeProductManagementService {
         employeeShift.id,
       );
 
-    return employeeProducts.map((product) => ({
+    // Действия, разрешённые текущей профессии из профиля
+    const allowedActions =
+      this.PROFESSION_ALLOWED_ACTIONS[
+        profile.professionCode as EProfessionCode
+      ] ?? [];
+
+    // Оставляем только продукты с допустимыми действиями
+    const filteredProducts = employeeProducts.filter((product) =>
+      allowedActions.includes(product.actionType.actionCode as EActionCode),
+    );
+
+    return filteredProducts.map((product) => ({
       id: product.id,
       actionCode: product.actionType.actionCode,
       heatNumber: product.heatNumber,
@@ -275,7 +289,7 @@ export class EmployeeProductManagementService {
     }
 
     // Рабочее место, где доступна межцеховая передача
-    const INSIDE_PACK_WORKPLACE_NAME = '1 очередь: СТАН-2000';
+    const INSIDE_PACK_WORKPLACE_NAME = EWorkplaceCode.OCH_1;
 
     const lastShift =
       await this.employeeShiftRepository.findLastByEmployeeId(employeeId);
@@ -285,4 +299,19 @@ export class EmployeeProductManagementService {
       throw new ConflictException('МП только на 1 оч');
     }
   }
+
+  // Карта: какие действия доступны каждой профессии
+  private readonly PROFESSION_ALLOWED_ACTIONS: Partial<
+    Record<EProfessionCode, EActionCode[]>
+  > = {
+    [EProfessionCode.LEAD_OPERATOR]: [EActionCode.OUTSIDE_PACK],
+    [EProfessionCode.OPERATOR]: [EActionCode.OUTSIDE_PACK],
+    [EProfessionCode.PACKER]: [
+      EActionCode.OUTSIDE_PACK,
+      EActionCode.INSIDE_PACK,
+      EActionCode.REPACK,
+      EActionCode.FIX_PALLET,
+    ],
+    [EProfessionCode.STACKER]: [EActionCode.BAG_CASE, EActionCode.FIX_RAILWAY],
+  };
 }

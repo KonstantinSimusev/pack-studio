@@ -24,6 +24,21 @@ export const SUMMARY_ITEMS_CONFIG = [
   // { actionCode: ACTION_CODE.FIX_RAILWAY, label: 'Раскреплено вагонов' },
 ];
 
+export const SUMMARY_ITEMS_LABEL_CONFIG = [
+  { actionCode: ACTION_CODE.OUTSIDE_PACK, label: 'упаковка' },
+  { actionCode: ACTION_CODE.INSIDE_PACK, label: 'передача' },
+  { actionCode: ACTION_CODE.REPACK, label: 'переупаковка' },
+  { actionCode: ACTION_CODE.FIX_PALLET, label: 'поддон' },
+  { actionCode: ACTION_CODE.BAG_CASE, label: 'чехол' },
+];
+
+export const getActionLabel = (actionCode: string): string | undefined => {
+  const item = SUMMARY_ITEMS_LABEL_CONFIG.find(
+    (i) => i.actionCode === actionCode,
+  );
+  return item?.label;
+};
+
 // полный словарь «код → подпись»: доступ всегда возвращает string
 export const ACTION_LABELS: Record<string, string> = {
   outsidePack: 'Упаковка рулона',
@@ -377,19 +392,19 @@ export const ATTENDANCE_OPTIONS = [
 export const WORK_PLACES_OPTIONS = [
   { value: '', label: 'Не выбрано' },
   {
-    value: 'Линия упаковки рулонов',
+    value: 'ЛУР',
     label: 'ЛУР',
   },
   {
-    value: '1 очередь: СТАН-2000',
+    value: '1 очередь',
     label: '1 очередь',
   },
   {
-    value: '2 очередь: АНГЦ + АНО-ГЦ + АИ',
+    value: '2 очередь',
     label: '2 очередь',
   },
   {
-    value: '3 очередь: АНГЦ-3',
+    value: '3 очередь',
     label: '3 очередь',
   },
   {
@@ -409,7 +424,7 @@ export const WORK_PLACES_OPTIONS = [
     label: 'Ж/д тупик № 10',
   },
   {
-    value: 'Производство реквизитов',
+    value: 'Реквизиты',
     label: 'Реквизиты',
   },
 ];
@@ -435,4 +450,4 @@ export const WORK_PLACES_RAILWAY_OPTIONS = [
 ];
 
 // Рабочее место, где доступна межцеховая передача (внутренняя упаковка)
-export const INSIDE_PACK_WORKPLACE_NAME = '1 очередь: СТАН-2000';
+export const INSIDE_PACK_WORKPLACE_NAME = '1 очередь';

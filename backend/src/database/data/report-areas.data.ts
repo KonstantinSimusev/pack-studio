@@ -5,14 +5,14 @@ export const reportAreas: IReportArea[] = [
   {
     areaCode: '001_STAN_2000_INSIDE',
     shortName: 'СТ-МП',
-    name: 'СТАН-2000-МП',
+    name: 'СТАН-МП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '001_production',
   },
   {
     areaCode: '002_STAN_2000_OUTSIDE',
     shortName: 'СТ-ТП',
-    name: 'СТАН-2000-ТП',
+    name: 'СТАН-ТП',
     workshopCode: 'W_LPC11',
     reportTypeCode: '001_production',
   },

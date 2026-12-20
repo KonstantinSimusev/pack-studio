@@ -3,9 +3,9 @@ import { ICreateEmployee } from '../../shared/interfaces/api.interface';
 export const employees: ICreateEmployee[] = [
   {
     lastName: 'Admin',
-    firstName: 'Orlov',
+    firstName: 'Pack',
     patronymic: 'Studio',
-    personalNumber: 101,
+    personalNumber: 777,
     workshopCode: 'W_ABK',
     teamNumber: 5,
     professionCode: 'MANAGER',

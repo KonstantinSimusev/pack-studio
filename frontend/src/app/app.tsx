@@ -220,9 +220,20 @@ const App = () => {
   // Применяем задержку ТОЛЬКО к показу блокирующего слоя
   const showBlocker = useLoaderWithDelay(isLoading, 300, 300);
 
-  // Проверка токена — запускается всегда при монтировании
+  // Профиль: загрузка при монтировании и обновление при возврате на вкладку —
+  // мастер мог сменить сотруднику рабочее место, пока вкладка неактивна
   useEffect(() => {
     dispatch(checkAccessToken());
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        dispatch(checkAccessToken());
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () =>
+      document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
   return (

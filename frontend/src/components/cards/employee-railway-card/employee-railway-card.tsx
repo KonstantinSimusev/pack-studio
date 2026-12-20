@@ -28,7 +28,7 @@ export const EmployeeRailwayCard = ({ index, item, onDelete }: IProps) => {
       </div>
 
       <div className={styles.info}>
-        <span className={styles.title}>{item.workplaceName}</span>
+        <span className={styles.status}>{item.workplaceName}</span>
         <div className={styles.row}>
           <span className={styles.title}>Номер вагона:</span>
           <span className={styles.text}>{item.railwayNumber}</span>

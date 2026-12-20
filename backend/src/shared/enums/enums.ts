@@ -90,6 +90,19 @@ export enum EAttendanceCode {
   Y = 'Я',
 }
 
+export enum EWorkplaceCode {
+  LPC11 = 'ЛПЦ-11',
+  LUR = 'ЛУР',
+  OCH_1 = '1 очередь',
+  OCH_2 = '2 очередь',
+  OCH_3 = '3 очередь',
+  GD_06 = 'Ж/д тупик № 6',
+  GD_07 = 'Ж/д тупик № 7',
+  GD_08 = 'Ж/д тупик № 8',
+  GD_10 = 'Ж/д тупик № 10',
+  REQUISITES = 'Реквизиты',
+}
+
 export enum EActionCode {
   OUTSIDE_PACK = 'outsidePack',
   INSIDE_PACK = 'insidePack',

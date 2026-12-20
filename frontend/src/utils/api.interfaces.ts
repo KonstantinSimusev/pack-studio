@@ -241,6 +241,7 @@ export interface IEmployeeProduct {
   heatNumber: number;
   partyNumber: number;
   productNumber: number;
+  workplaceName: string;
 }
 
 export interface ICreateEmployeeProduct {

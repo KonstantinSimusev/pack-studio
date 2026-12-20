@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 
-import { ACTION_CODE } from '../../../utils/constants';
+import { ACTION_CODE, getActionLabel } from '../../../utils/constants';
 import { IEmployeeProduct } from '../../../utils/api.interfaces';
 
 import { IconButton } from '../../ui/buttons/icon-button/icon-button';
@@ -45,13 +45,25 @@ export const EmployeeProductCard = ({ index, product, onDelete }: IProps) => {
           <span className={styles.title}>Плавка:</span>
           <span className={styles.text}>{product.heatNumber}</span>
         </div>
-        <div className={styles.row}>
-          <span className={styles.title}>Партия:</span>
-          <span className={styles.text}>{product.partyNumber}</span>
+
+        <div className={styles.bottomRow}>
+          <div className={styles.row}>
+            <span className={styles.title}>Партия:</span>
+            <span className={styles.text}>{product.partyNumber}</span>
+          </div>
+
+          <span className={styles.status}>
+            {getActionLabel(product.actionCode)}
+          </span>
         </div>
-        <div className={styles.row}>
-          <span className={styles.title}>Номер:</span>
-          <span className={styles.text}>{product.productNumber}</span>
+
+        <div className={styles.bottomRow}>
+          <div className={styles.row}>
+            <span className={styles.title}>Номер:</span>
+            <span className={styles.text}>{product.productNumber}</span>
+          </div>
+
+          <span className={styles.status}>{product.workplaceName}</span>
         </div>
       </div>
     </div>

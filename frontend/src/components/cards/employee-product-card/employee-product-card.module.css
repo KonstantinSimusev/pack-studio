@@ -34,13 +34,21 @@
 .row {
   display: flex;
   align-items: end;
-  
+}
+
+.bottomRow {
+  display: flex;
+  justify-content: space-between;
 }
 
 .title {
-  width: 66px;
+  width: 74px;
   font-size: 14px;
   opacity: 0.6;
+}
+
+.status {
+  font-size: 12px;
 }
 
 .wrapper {

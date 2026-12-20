@@ -11,23 +11,23 @@ export const workplaces: IWorkplaceData[] = [
   },
 
   // ЛУМ
-  { name: 'Линия упаковки рулонов', workshopCode: 'W_LPC11', professionCode: 'PACKER_LUR' },
-  { name: 'Линия упаковки рулонов', workshopCode: 'W_LPC11', professionCode: 'LEAD_OPERATOR' },
-  { name: 'Линия упаковки рулонов', workshopCode: 'W_LPC11', professionCode: 'OPERATOR' },
+  { name: 'ЛУР', workshopCode: 'W_LPC11', professionCode: 'PACKER_LUR' },
+  { name: 'ЛУР', workshopCode: 'W_LPC11', professionCode: 'LEAD_OPERATOR' },
+  { name: 'ЛУР', workshopCode: 'W_LPC11', professionCode: 'OPERATOR' },
 
   // Очереди упаковки
   {
-    name: '1 очередь: СТАН-2000',
+    name: '1 очередь',
     workshopCode: 'W_LPC11',
     professionCode: 'PACKER',
   },
   {
-    name: '2 очередь: АНГЦ + АНО-ГЦ + АИ',
+    name: '2 очередь',
     workshopCode: 'W_LPC11',
     professionCode: 'PACKER',
   },
   {
-    name: '3 очередь: АНГЦ-3',
+    name: '3 очередь',
     workshopCode: 'W_LPC11',
     professionCode: 'PACKER',
   },
@@ -40,17 +40,17 @@ export const workplaces: IWorkplaceData[] = [
 
   // Производство реквизитов
   {
-    name: 'Производство реквизитов',
+    name: 'Реквизиты',
     workshopCode: 'W_LPC11',
     professionCode: 'PACKING_FOREMAN',
   },
   {
-    name: 'Производство реквизитов',
+    name: 'Реквизиты',
     workshopCode: 'W_LPC11',
     professionCode: 'DRIVER',
   },
   {
-    name: 'Производство реквизитов',
+    name: 'Реквизиты',
     workshopCode: 'W_LPC11',
     professionCode: 'CUTTER',
   },

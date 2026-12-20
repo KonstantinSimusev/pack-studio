@@ -39,6 +39,10 @@
   gap: 6px;
 }
 
+.status {
+  font-size: 12px;
+}
+
 .title {
   position: relative;
   bottom: 1px;
