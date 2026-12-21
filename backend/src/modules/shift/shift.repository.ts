@@ -164,6 +164,10 @@ export class ShiftRepository {
         'schedule',
         'reports.reportArea.reportType',
         'reports.reportArea.reportType.reportAreas',
+        'employeeShifts',
+        'employeeShifts.employeeProducts',
+        'employeeShifts.employeeProducts.workplace',
+        'employeeShifts.employeeProducts.actionType',
       ],
     });
   }

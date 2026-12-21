@@ -61,7 +61,7 @@ export class EmployeeRailwayRepository {
   }
 
   // Отчет для бригадира: все вагоны смены за дату, код смены и бригаду
-  async findAllByShift(
+  async findAllByShiftParams(
     workshopId: string,
     shiftDate: Date,
     shiftCode: number,
@@ -78,14 +78,9 @@ export class EmployeeRailwayRepository {
           },
         },
       },
-      relations: [
-        'employee',
-        'employeeShift',
-        'employeeShift.employee',
-        'employeeShift.shiftProfession',
-      ],
+      relations: ['employee', 'workplace'],
       order: {
-        railwayNumber: 'ASC',
+        createdAt: 'ASC', // порядок по времени создания записи
       },
     });
   }

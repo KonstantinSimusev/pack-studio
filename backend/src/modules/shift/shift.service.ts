@@ -1,7 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { getActiveShift, hasManager } from '../../shared/utils/utils';
-import { EAttendanceCode } from '../../shared/enums/enums';
+import {
+  EActionCode,
+  EAttendanceCode,
+  EReportTypeCode,
+  EWorkplaceCode,
+} from '../../shared/enums/enums';
 
 import {
   IEmployeeShift,
@@ -152,6 +157,14 @@ export class ShiftService {
     return shift;
   }
 
+  // Типы рапортов, входящие в Excel-отчёт, в нужном порядке
+  private REPORT_TYPE_ORDER: string[] = [
+    EReportTypeCode.PRODUCTION, // 001_production — Производство
+    EReportTypeCode.PACK, // 003_pack — Упаковка
+    EReportTypeCode.SHIPMENT, // 002_shipment — Отгрузка
+    EReportTypeCode.RESIDUE, // 005_residue — Остатки
+  ];
+
   private mapShiftToReportData(shift: Shift): IReportData {
     // count по areaCode в рамках каждого типа
     const countsByType = new Map<string, Map<string, number>>();
@@ -159,21 +172,37 @@ export class ShiftService {
     for (const report of shift.reports ?? []) {
       const typeCode = report.reportArea.reportType.typeCode;
 
+      if (!this.REPORT_TYPE_ORDER.includes(typeCode)) {
+        continue; // пропускаем типы, не входящие в отчёт
+      }
+
       if (!countsByType.has(typeCode)) {
         countsByType.set(typeCode, new Map());
       }
       countsByType.get(typeCode)!.set(report.reportArea.areaCode, report.count);
     }
 
-    // Типы, встретившиеся в рапортах, сортируем по typeCode
+    // >>> ВСТАВКА 1: сразу после цикла по рапортам <<<
+    // Упаковку берём из продуктов, а не из рапортов
+    const packCounts = this.buildPackCounts(shift);
+
+    // Типы, встретившиеся в рапортах, сортируем по явному порядку отчёта
     const types = [
       ...new Map(
-        (shift.reports ?? []).map((rep) => [
-          rep.reportArea.reportType.typeCode,
-          rep.reportArea.reportType,
-        ]),
+        (shift.reports ?? [])
+          .filter((rep) =>
+            this.REPORT_TYPE_ORDER.includes(rep.reportArea.reportType.typeCode),
+          )
+          .map((rep) => [
+            rep.reportArea.reportType.typeCode,
+            rep.reportArea.reportType,
+          ]),
       ).values(),
-    ].sort((a, b) => a.typeCode.localeCompare(b.typeCode));
+    ].sort(
+      (a, b) =>
+        this.REPORT_TYPE_ORDER.indexOf(a.typeCode) -
+        this.REPORT_TYPE_ORDER.indexOf(b.typeCode),
+    );
 
     const sections: IReportSection[] = types.map((type) => {
       const rows: IReportSectionRow[] = type.reportAreas
@@ -181,7 +210,12 @@ export class ShiftService {
         .sort((a, b) => a.areaCode.localeCompare(b.areaCode))
         .map((area) => ({
           name: area.name,
-          value: countsByType.get(type.typeCode)?.get(area.areaCode) ?? null,
+          // >>> ВСТАВКА 2: тернарник вместо простого значения <<<
+          // упаковка — из продуктов, остальные — из рапортов
+          value:
+            type.typeCode === EReportTypeCode.PACK
+              ? (packCounts.get(area.name) ?? 0)
+              : (countsByType.get(type.typeCode)?.get(area.areaCode) ?? null),
         }));
 
       // Сумма блока: null-прочерки в расчёт не идут
@@ -202,6 +236,37 @@ export class ShiftService {
       teamNumber: shift.team.teamNumber,
       sections,
     };
+  }
+
+  // Счётчики упаковки из таблицы продуктов за смену
+  private buildPackCounts(shift: Shift): Map<string, number> {
+    const counts = new Map<string, number>();
+
+    // Продукты собраны по сменам сотрудников — берём плоский список
+    for (const employeeShift of shift.employeeShifts ?? []) {
+      for (const product of employeeShift.employeeProducts ?? []) {
+        const actionCode = product.actionType?.actionCode ?? '';
+
+        // Продукт без действия или переупаковка — в блок «Упаковка» не идут
+        if (actionCode === '' || actionCode === EActionCode.REPACK) {
+          continue;
+        }
+
+        const workplaceName = product.workplace.name;
+
+        // только первая очередь делится на МП/ТП по действию
+        const key =
+          workplaceName === EWorkplaceCode.OCH_1
+            ? `${workplaceName}, ${
+                actionCode === EActionCode.INSIDE_PACK ? 'МП' : 'ТП'
+              }`
+            : workplaceName;
+
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+
+    return counts;
   }
 
   async existsShift(

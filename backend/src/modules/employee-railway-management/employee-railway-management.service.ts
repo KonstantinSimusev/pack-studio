@@ -12,6 +12,7 @@ import {
 
 import {
   IEmployeeRailway,
+  IEmployeeRailwayReport,
   IProfile,
   IReportChart,
   ISuccess,
@@ -177,5 +178,33 @@ export class EmployeeRailwayManagementService {
     }
 
     return shipment;
+  }
+
+  // Отчет для бригадира в excel: все вагоны смены
+  async getEmployeeRailwaysReport(
+    shiftDate: Date,
+    shiftCode: number,
+    teamNumber: number,
+  ): Promise<IEmployeeRailwayReport[]> {
+    const workshopCode = EWorkshopCode.W_LPC11;
+    const workshop = await this.workshopService.getWorkshopByCode(workshopCode);
+
+    const employeeRailways =
+      await this.employeeRailwayRepository.findAllByShiftParams(
+        workshop.id,
+        shiftDate,
+        shiftCode,
+        teamNumber,
+      );
+
+    if (employeeRailways.length === 0) {
+      throw new NotFoundException('Смена не найдена');
+    }
+
+    return employeeRailways.map((railway) => ({
+      personalNumber: railway.employee.personalNumber,
+      railwayNumber: railway.railwayNumber,
+      workplaceName: railway.workplace.name.toLowerCase(),
+    }));
   }
 }

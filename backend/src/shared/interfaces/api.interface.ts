@@ -290,13 +290,29 @@ export interface IEmployeeProduct {
   workplaceName: string;
 }
 
+// Готовая раскладка продуктов по листам отчёта
+export interface IProductsReportSheets {
+  lur: IEmployeeProductReport[];
+  packing: IEmployeeProductReport[];
+  repack: IEmployeeProductReport[];
+  pallet: IEmployeeProductReport[];
+  bagCase: IEmployeeProductReport[];
+}
+
 export interface IEmployeeProductReport {
-  personalNumber: number | null; // личный номер — только для упаковщиков
+  personalNumber: number;
   heatNumber: number;
   partyNumber: number;
   productNumber: number;
   actionCode: string;
   actionName: string;
+  workplaceName: string;
+}
+
+export interface IEmployeeRailwayReport {
+  personalNumber: number;
+  railwayNumber: number;
+  workplaceName: string;
 }
 
 export interface IEmployeeRailway {

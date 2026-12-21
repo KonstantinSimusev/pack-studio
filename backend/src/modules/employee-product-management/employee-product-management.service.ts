@@ -21,6 +21,7 @@ import {
 import {
   IEmployeeProduct,
   IEmployeeProductReport,
+  IProductsReportSheets,
   IProfile,
   IReportChart,
   ISuccess,
@@ -189,12 +190,12 @@ export class EmployeeProductManagementService {
     }));
   }
 
-  // отчет для бригадира в excel
+  // Отчет для бригадира в excel: раскладка рулонов по листам
   async getEmployeeProductsReport(
     shiftDate: Date,
     shiftCode: number,
     teamNumber: number,
-  ): Promise<IEmployeeProductReport[]> {
+  ): Promise<IProductsReportSheets> {
     const workshopCode = EWorkshopCode.W_LPC11;
     const workshop = await this.workshopService.getWorkshopByCode(workshopCode);
 
@@ -210,18 +211,35 @@ export class EmployeeProductManagementService {
       throw new NotFoundException('Смена не найдена');
     }
 
-    return employeeProducts.map((product) => ({
-      personalNumber:
-        product.employeeShift.shiftProfession.professionCode ===
-        EProfessionCode.PACKER
-          ? product.employee.personalNumber
-          : null,
+    const mapProduct = (product: EmployeeProduct): IEmployeeProductReport => ({
+      personalNumber: product.employee.personalNumber,
       heatNumber: product.heatNumber,
       partyNumber: product.partyNumber,
       productNumber: product.productNumber,
       actionCode: product.actionType.actionCode,
       actionName: product.actionType.name.toLowerCase(),
-    }));
+      workplaceName: product.workplace.name.toLowerCase(),
+    });
+
+    const products = employeeProducts.map(mapProduct);
+
+    const isPackAction = (actionCode: string): boolean =>
+      actionCode === EActionCode.OUTSIDE_PACK ||
+      actionCode === EActionCode.INSIDE_PACK;
+
+    return {
+      // ЛУР: упаковочные действия на рабочем месте ЛУР
+      lur: products.filter(
+        (p) => isPackAction(p.actionCode) && p.workplaceName.includes('лур'),
+      ),
+      // Упаковка: остальные упаковочные действия (МП + ТП)
+      packing: products.filter(
+        (p) => isPackAction(p.actionCode) && !p.workplaceName.includes('лур'),
+      ),
+      repack: products.filter((p) => p.actionCode === EActionCode.REPACK),
+      pallet: products.filter((p) => p.actionCode === EActionCode.FIX_PALLET),
+      bagCase: products.filter((p) => p.actionCode === EActionCode.BAG_CASE),
+    };
   }
 
   // Team Shift Page — универсальный график по действию (упаковка, переупаковка и т. д.)

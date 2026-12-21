@@ -91,11 +91,10 @@ export class EmployeeProductRepository {
         'employeeShift',
         'employeeShift.employee',
         'employeeShift.shiftProfession',
+        'workplace',
       ],
       order: {
-        heatNumber: 'ASC', // Плавка
-        partyNumber: 'ASC', // Партия
-        productNumber: 'ASC', // № рулона
+        createdAt: 'ASC', // порядок по времени создания записи
       },
     });
   }

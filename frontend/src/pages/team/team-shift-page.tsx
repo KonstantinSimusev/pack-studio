@@ -93,7 +93,7 @@ export const TeamShiftPage = () => {
             <div className={styles.titleRow}>
               <span
                 className={styles.workshopName}
-              >{`УУМ ${list.workshopName}`}</span>
+              >{list.workshopName}</span>
               <span className={styles.badge}>план</span>
             </div>
 
@@ -120,7 +120,7 @@ export const TeamShiftPage = () => {
             <div className={styles.titleRow}>
               <span
                 className={styles.workshopName}
-              >{`УУМ ${list.workshopName}`}</span>
+              >{`${list.workshopName}`}</span>
               <span className={styles.badge}>факт</span>
             </div>
 
@@ -152,7 +152,7 @@ export const TeamShiftPage = () => {
             <div className={styles.titleRow}>
               <span
                 className={styles.workshopName}
-              >{`УУМ ${list.workshopName}`}</span>
+              >{list.workshopName}</span>
               <span className={styles.badge}>факт</span>
             </div>
 
@@ -169,13 +169,13 @@ export const TeamShiftPage = () => {
           </div>
 
           <div className={styles.chart}>
-            <span className={styles.title}>Установка чехлов, шт</span>
-            <Chart list={list.bagCase} emptyLabel='Нет устновки чехлов' />
+            <span className={styles.title}>Припаковка поддонов, шт</span>
+            <Chart list={list.fixPallet} emptyLabel='Нет припаковки поддонов' />
           </div>
 
           <div className={styles.chart}>
-            <span className={styles.title}>Припаковка поддонов, шт</span>
-            <Chart list={list.fixPallet} emptyLabel='Нет припаковки поддонов' />
+            <span className={styles.title}>Установка чехлов, шт</span>
+            <Chart list={list.bagCase} emptyLabel='Нет устновки чехлов' />
           </div>
         </div>
 

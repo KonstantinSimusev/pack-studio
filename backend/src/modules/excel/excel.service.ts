@@ -5,19 +5,23 @@ import * as ExcelJS from 'exceljs-hardened';
 
 import {
   IEmployeeProductReport,
+  IEmployeeRailwayReport,
+  IProductsReportSheets,
   IReportData,
 } from '../../shared/interfaces/api.interface';
 
 import { GetEmployeeProductsDto } from './dto/get-products.dto';
 
+import { EmployeeRailwayManagementService } from '../employee-railway-management/employee-railway-management.service';
 import { EmployeeProductManagementService } from '../employee-product-management/employee-product-management.service';
 import { ShiftService } from '../shift/shift.service';
 
 @Injectable()
 export class ExcelService {
   constructor(
-    private readonly shiftService: ShiftService,
+    private readonly employeeRailwayManagementService: EmployeeRailwayManagementService,
     private readonly employeeProductManagementService: EmployeeProductManagementService,
+    private readonly shiftService: ShiftService,
   ) {}
 
   async downloadExcelShiftReport(
@@ -153,8 +157,14 @@ export class ExcelService {
     dto: GetEmployeeProductsDto,
     res: Response,
   ): Promise<void> {
-    const rows: IEmployeeProductReport[] =
+    const products: IProductsReportSheets =
       await this.employeeProductManagementService.getEmployeeProductsReport(
+        dto.date,
+        dto.shiftCode,
+        dto.teamNumber,
+      );
+    const railways: IEmployeeRailwayReport[] =
+      await this.employeeRailwayManagementService.getEmployeeRailwaysReport(
         dto.date,
         dto.shiftCode,
         dto.teamNumber,
@@ -162,7 +172,7 @@ export class ExcelService {
 
     const workbook = new ExcelJS.Workbook();
 
-    // Имя листа: 27 ноя см 1 бр 4
+    // Имя файла: 27 ноя см 1 бр 4
     const monthNamesShort = [
       'янв',
       'фев',
@@ -178,24 +188,17 @@ export class ExcelService {
       'дек',
     ];
     const d = new Date(dto.date);
-    const monthStr = String(d.getMonth() + 1); // 1..12 без ведущего нуля
-    const dayStr = String(d.getDate());
-    const sheetName = `${dayStr} ${monthNamesShort[Number(monthStr) - 1]} см${dto.shiftCode} бр${dto.teamNumber}`;
-
-    const worksheet = workbook.addWorksheet(sheetName);
+    const fileTag = `${d.getDate()} ${monthNamesShort[d.getMonth()]} см${dto.shiftCode} бр${dto.teamNumber}`;
 
     const FONT = { name: 'Verdana', size: 12 };
     const center = { vertical: 'middle', horizontal: 'center' } as const;
-
-    const ROW_HEIGHT = 17.28; // не меняем — как было
-    const HEADER_HEIGHT = 28.35; // ~1 см
-
+    const ROW_HEIGHT = 17.28;
+    const HEADER_HEIGHT = 28.35;
     const HEADER_FILL = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFDCE6F1' },
     } as const;
-
     const GRAY = { style: 'thin', color: { argb: 'FFBFBFBF' } } as const;
     const GRAY_BOX = {
       top: GRAY,
@@ -204,76 +207,231 @@ export class ExcelService {
       right: GRAY,
     } as const;
 
-    // Строка данных таблицы
-    const styleDataRow = (r: number): void => {
-      const row = worksheet.getRow(r);
-      row.height = ROW_HEIGHT;
-      row.font = FONT;
-      row.eachCell((cell) => {
+    // Универсальная вёрстка одного листа
+    const writeSheet = (
+      name: string,
+      headers: string[],
+      data: (string | number)[][],
+    ): void => {
+      const ws = workbook.addWorksheet(name);
+
+      ws.getRow(1).values = headers;
+      ws.getRow(1).height = HEADER_HEIGHT;
+      ws.getRow(1).font = FONT;
+      ws.getRow(1).eachCell((cell) => {
         cell.alignment = center;
         cell.border = GRAY_BOX;
+        cell.fill = HEADER_FILL;
       });
+
+      let r = 2;
+      for (const rowData of data) {
+        const row = ws.getRow(r);
+        row.values = rowData;
+        row.height = ROW_HEIGHT;
+        row.font = FONT;
+        row.eachCell((cell) => {
+          cell.alignment = center;
+          cell.border = GRAY_BOX;
+        });
+        r += 1;
+      }
+
+      // Автоширина: по самому длинному содержимому столбца + запас
+      for (let c = 1; c <= headers.length; c += 1) {
+        let maxLen = headers[c - 1].length;
+        ws.eachRow({ includeEmpty: false }, (row) => {
+          const len = String(row.getCell(c).value ?? '').length;
+          if (len > maxLen) {
+            maxLen = len;
+          }
+        });
+        ws.getColumn(c).width = maxLen * 1.4 + 4;
+      }
     };
 
-    // Шапка таблицы
-    const styleTableHeader = (r: number): void => {
-      const row = worksheet.getRow(r);
-      row.height = HEADER_HEIGHT;
-      row.font = FONT;
-      row.eachCell((cell) => {
-        cell.alignment = center;
-        cell.border = GRAY_BOX;
-        cell.fill = HEADER_FILL; // заливка шапки
-      });
-    };
-
-    // === Таблица ===
-    worksheet.getRow(1).values = [
+    const PRODUCT_HEADER = [
       'Плавка',
       'Партия',
       '№ рулона',
       'Вид работ',
+      'Рабочее место',
       'Личный №',
     ];
-    styleTableHeader(1);
 
-    let r = 2;
-    for (const rowData of rows) {
-      worksheet.getRow(r).values = [
-        rowData.heatNumber,
-        rowData.partyNumber,
-        rowData.productNumber,
-        rowData.actionName,
-        rowData.personalNumber ?? '-',
-      ];
-      styleDataRow(r);
-      r += 1;
-    }
+    // Маппинг: лист -> массив данных
+    const productRows = (
+      rows: IEmployeeProductReport[],
+    ): (string | number)[][] =>
+      rows.map((p) => [
+        p.heatNumber,
+        p.partyNumber,
+        p.productNumber,
+        p.actionName,
+        p.workplaceName,
+        p.personalNumber,
+      ]);
 
-    // Автоширина: по самому длинному содержимому столбца + 1 см запаса
-    for (let c = 1; c <= 5; c += 1) {
-      let maxLen = 0;
-      worksheet.eachRow({ includeEmpty: false }, (row) => {
-        const len = String(row.getCell(c).value ?? '').length;
-        if (len > maxLen) {
-          maxLen = len;
-        }
-      });
-      // ~1,4 единицы ширины на символ Verdana 12; 1 см ≈ 4 единицы
-      worksheet.getColumn(c).width = maxLen * 1.4 + 4;
-    }
+    // 1–5: листы продуктов
+    writeSheet('лур', PRODUCT_HEADER, productRows(products.lur));
+    writeSheet('упаковка', PRODUCT_HEADER, productRows(products.packing));
+    writeSheet('переупаковка', PRODUCT_HEADER, productRows(products.repack));
+    writeSheet('поддон', PRODUCT_HEADER, productRows(products.pallet));
+    writeSheet('чехол', PRODUCT_HEADER, productRows(products.bagCase));
+
+    // 6. Вагон
+    writeSheet(
+      'вагон',
+      ['№ вагона', 'Личный №', 'Рабочее место'],
+      railways.map((railway) => [
+        railway.railwayNumber,
+        railway.personalNumber,
+        railway.workplaceName,
+      ]),
+    );
 
     const excelBuffer = await workbook.xlsx.writeBuffer();
 
+    // ASCII-имя как fallback + UTF-8 имя по RFC 5987
+    const asciiName = `report_${d.getDate()}-${d.getMonth() + 1}_sm${dto.shiftCode}_br${dto.teamNumber}.xlsx`;
+    const utf8Name = encodeURIComponent(`${fileTag}.xlsx`);
+
     res.setHeader(
       'Content-Disposition',
-      'attachment; filename="products-report.xlsx"',
+      `attachment; filename="${asciiName}"; filename*=UTF-8''${utf8Name}`,
     );
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     );
-
     res.send(excelBuffer);
   }
+
+  // async downloadExcelEmployeeProductsReport(
+  //   dto: GetEmployeeProductsDto,
+  //   res: Response,
+  // ): Promise<void> {
+  //   const rows: IEmployeeProductReport[] =
+  //     await this.employeeProductManagementService.getEmployeeProductsReport(
+  //       dto.date,
+  //       dto.shiftCode,
+  //       dto.teamNumber,
+  //     );
+
+  //   const workbook = new ExcelJS.Workbook();
+
+  //   // Имя листа: 27 ноя см 1 бр 4
+  //   const monthNamesShort = [
+  //     'янв',
+  //     'фев',
+  //     'мар',
+  //     'апр',
+  //     'май',
+  //     'июн',
+  //     'июл',
+  //     'авг',
+  //     'сен',
+  //     'окт',
+  //     'ноя',
+  //     'дек',
+  //   ];
+  //   const d = new Date(dto.date);
+  //   const monthStr = String(d.getMonth() + 1); // 1..12 без ведущего нуля
+  //   const dayStr = String(d.getDate());
+  //   const sheetName = `${dayStr} ${monthNamesShort[Number(monthStr) - 1]} см${dto.shiftCode} бр${dto.teamNumber}`;
+
+  //   const worksheet = workbook.addWorksheet(sheetName);
+
+  //   const FONT = { name: 'Verdana', size: 12 };
+  //   const center = { vertical: 'middle', horizontal: 'center' } as const;
+
+  //   const ROW_HEIGHT = 17.28; // не меняем — как было
+  //   const HEADER_HEIGHT = 28.35; // ~1 см
+
+  //   const HEADER_FILL = {
+  //     type: 'pattern',
+  //     pattern: 'solid',
+  //     fgColor: { argb: 'FFDCE6F1' },
+  //   } as const;
+
+  //   const GRAY = { style: 'thin', color: { argb: 'FFBFBFBF' } } as const;
+  //   const GRAY_BOX = {
+  //     top: GRAY,
+  //     bottom: GRAY,
+  //     left: GRAY,
+  //     right: GRAY,
+  //   } as const;
+
+  //   // Строка данных таблицы
+  //   const styleDataRow = (r: number): void => {
+  //     const row = worksheet.getRow(r);
+  //     row.height = ROW_HEIGHT;
+  //     row.font = FONT;
+  //     row.eachCell((cell) => {
+  //       cell.alignment = center;
+  //       cell.border = GRAY_BOX;
+  //     });
+  //   };
+
+  //   // Шапка таблицы
+  //   const styleTableHeader = (r: number): void => {
+  //     const row = worksheet.getRow(r);
+  //     row.height = HEADER_HEIGHT;
+  //     row.font = FONT;
+  //     row.eachCell((cell) => {
+  //       cell.alignment = center;
+  //       cell.border = GRAY_BOX;
+  //       cell.fill = HEADER_FILL; // заливка шапки
+  //     });
+  //   };
+
+  //   // === Таблица ===
+  //   worksheet.getRow(1).values = [
+  //     'Плавка',
+  //     'Партия',
+  //     '№ рулона',
+  //     'Вид работ',
+  //     'Личный №',
+  //   ];
+  //   styleTableHeader(1);
+
+  //   let r = 2;
+  //   for (const rowData of rows) {
+  //     worksheet.getRow(r).values = [
+  //       rowData.heatNumber,
+  //       rowData.partyNumber,
+  //       rowData.productNumber,
+  //       rowData.actionName,
+  //       rowData.personalNumber ?? '-',
+  //     ];
+  //     styleDataRow(r);
+  //     r += 1;
+  //   }
+
+  //   // Автоширина: по самому длинному содержимому столбца + 1 см запаса
+  //   for (let c = 1; c <= 5; c += 1) {
+  //     let maxLen = 0;
+  //     worksheet.eachRow({ includeEmpty: false }, (row) => {
+  //       const len = String(row.getCell(c).value ?? '').length;
+  //       if (len > maxLen) {
+  //         maxLen = len;
+  //       }
+  //     });
+  //     // ~1,4 единицы ширины на символ Verdana 12; 1 см ≈ 4 единицы
+  //     worksheet.getColumn(c).width = maxLen * 1.4 + 4;
+  //   }
+
+  //   const excelBuffer = await workbook.xlsx.writeBuffer();
+
+  //   res.setHeader(
+  //     'Content-Disposition',
+  //     'attachment; filename="products-report.xlsx"',
+  //   );
+  //   res.setHeader(
+  //     'Content-Type',
+  //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //   );
+
+  //   res.send(excelBuffer);
+  // }
 }
