@@ -235,6 +235,22 @@ export interface IReportList {
   isReady: boolean;
 }
 
+export interface IEmployeeProductShift {
+  id: string;
+  date: Date; // формат YYYY-MM-DD
+  shiftCode: number;
+}
+
+export interface IMonthShifts {
+  monthName: string;
+  shifts: IEmployeeProductShift[];
+}
+
+export interface IArchiveShifts {
+  previousMonth: IMonthShifts;
+  currentMonth: IMonthShifts;
+}
+
 export interface IEmployeeProduct {
   id: string;
   actionCode: string;

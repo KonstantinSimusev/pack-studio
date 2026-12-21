@@ -1,50 +1,58 @@
-// import { useEffect } from 'react';
+import clsx from 'clsx';
 
-// import { useDispatch, useSelector } from '../../services/store';
-
-// import { TeamList } from '../../components/lists/team-list/team-list';
-// import { AbsenceBoard } from '../../components/absence-board/absence-board';
-
-// import {
-//   clearHomeTeams,
-//   selectHomeTeams,
-// } from '../../services/slices/dashboard/slice';
-// import { getHomeTeams } from '../../services/slices/dashboard/actions';
-
-// import { QrScannerButton } from '../../components/scanner/scanner';
+import {
+  IArchiveShifts,
+  IEmployeeProductShift,
+  IMonthShifts,
+} from '../../../utils/api.interfaces';
+import { EmployeeProductShiftList } from '../../../components/lists/employee-product-shift-list/employee-product-shift-list';
 
 import styles from './archive-page.module.css';
 
+const makeShifts = (
+  month: number,
+  lastDay: number,
+  startShiftCode: 1 | 2,
+): IEmployeeProductShift[] =>
+  Array.from({ length: Math.ceil(lastDay / 2) }, (_, i) => {
+    const day = 1 + i * 2;
+
+    return {
+      id: `${month}-${day}`,
+      date: new Date(2026, month - 1, day),
+      shiftCode: i % 2 === 0 ? startShiftCode : 3 - startShiftCode,
+    };
+  });
+
+const archive: IArchiveShifts = {
+  previousMonth: {
+    monthName: 'Ноябрь, 2026 г.',
+    shifts: makeShifts(11, 29, 1), // 15 смен: 1, 3 … 29 ноября
+  },
+  currentMonth: {
+    monthName: 'Декабрь, 2026 г.',
+    shifts: makeShifts(12, 21, 2), // 11 смен: 1, 3 … 21 декабря (по сегодня)
+  },
+};
+
 export const ArchivePage = () => {
-  // const dispatch = useDispatch();
-  // const teams = useSelector(selectHomeTeams);
-
-  // // Обновление данных 1 раз в сутки и приоткрытие вкладки браузера вновь
-  // useEffect(() => {
-  //   dispatch(getHomeTeams());
-
-  //   // Мгновенное обновление при возврате на вкладку
-  //   const handleVisibility = () => {
-  //     if (document.visibilityState === 'visible') {
-  //       dispatch(getHomeTeams());
-  //     }
-  //   };
-  //   document.addEventListener('visibilitychange', handleVisibility);
-
-  //   // Очистка при уходе со страницы
-  //   return () => {
-  //     document.removeEventListener('visibilitychange', handleVisibility);
-  //     dispatch(clearHomeTeams()); // Гарантированно сбросит в null
-  //   };
-  // }, []);
+  const months: IMonthShifts[] = [archive.previousMonth, archive.currentMonth];
 
   return (
     <div className={styles.container}>
-      <p>ArchivePage</p>
-      {/* <TeamList list={teams ?? []} />
-      <AbsenceBoard /> */}
-
-      {/* <QrScannerButton /> */}
+      {months.map((month, index) => (
+        <div key={month.monthName}>
+          <h2
+            className={clsx(
+              styles.monthTitle,
+              index > 0 && styles.bottomContainer,
+            )}
+          >
+            {month.monthName}
+          </h2>
+          <EmployeeProductShiftList list={month.shifts} />
+        </div>
+      ))}
     </div>
   );
 };

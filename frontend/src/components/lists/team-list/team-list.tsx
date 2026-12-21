@@ -1,14 +1,14 @@
 import { useCallback, useContext, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import clsx from 'clsx';
 
 import { IHomeTeam } from '../../../utils/api.interfaces';
 
-import { TeamCard } from '../../cards/team-card/team-card';
 import { LayerContext } from '../../../contexts/layer/layerContext';
+import { TeamCard } from '../../cards/team-card/team-card';
 
 import styles from './team-list.module.css';
-import { useNavigate } from 'react-router-dom';
 
 interface IProps {
   list: IHomeTeam[];
