@@ -1,42 +1,76 @@
+import { useEffect } from 'react';
 import clsx from 'clsx';
 
+import { useDispatch, useSelector } from '../../../services/store';
+import { getArchiveShifts } from '../../../services/slices/shift/actions';
+
 import {
-  IArchiveShifts,
-  IEmployeeProductShift,
-  IMonthShifts,
-} from '../../../utils/api.interfaces';
+  clearArchiveShifts,
+  selectArchiveShifts,
+  selectGetArchiveShiftsError,
+  selectIsArchiveShiftsLoaded,
+} from '../../../services/slices/shift/slice';
+
 import { EmployeeProductShiftList } from '../../../components/lists/employee-product-shift-list/employee-product-shift-list';
 
 import styles from './archive-page.module.css';
 
-const makeShifts = (
-  month: number,
-  lastDay: number,
-  startShiftCode: 1 | 2,
-): IEmployeeProductShift[] =>
-  Array.from({ length: Math.ceil(lastDay / 2) }, (_, i) => {
-    const day = 1 + i * 2;
-
-    return {
-      shiftId: `${month}-${day}`,
-      date: new Date(2026, month - 1, day),
-      shiftCode: i % 2 === 0 ? startShiftCode : 3 - startShiftCode,
-    };
-  });
-
-const archive: IArchiveShifts = {
-  previousMonth: {
-    monthName: 'Ноябрь, 2026 г.',
-    shifts: makeShifts(11, 29, 1), // 15 смен: 1, 3 … 29 ноября
-  },
-  currentMonth: {
-    monthName: 'Декабрь, 2026 г.',
-    shifts: makeShifts(12, 21, 2), // 11 смен: 1, 3 … 21 декабря (по сегодня)
-  },
-};
-
 export const ArchivePage = () => {
-  const months: IMonthShifts[] = [archive.previousMonth, archive.currentMonth];
+  const dispatch = useDispatch();
+  const archive = useSelector(selectArchiveShifts);
+  const error = useSelector(selectGetArchiveShiftsError);
+
+  const isLoaded = useSelector(selectIsArchiveShiftsLoaded);
+
+  // Обновление данных при открытие вкладки браузера вновь
+  useEffect(() => {
+    dispatch(getArchiveShifts());
+
+    // Мгновенное обновление при возврате на вкладку
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        dispatch(getArchiveShifts());
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // Очистка при уходе со страницы
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      dispatch(clearArchiveShifts()); // Гарантированно сбросит в null
+    };
+  }, []);
+
+  // Пока идёт загрузка — лоадер уже показан в App, здесь ничего не рисуем
+  if (!isLoaded) {
+    return null;
+  }
+
+  // Ответ получен (любой исход), но данных нет — пустой экран
+  if (!archive) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.empty}>{error ?? 'Нет смен в архиве'}</div>
+      </div>
+    );
+  }
+
+  // Оба месяца без смен — показываем заглушку
+  if (
+    archive.previousMonth.shifts.length === 0 &&
+    archive.currentMonth.shifts.length === 0
+  ) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.empty}>Нет смен в архиве</div>
+      </div>
+    );
+  }
+
+  // Показываем только месяцы, в которых есть смены
+  const months = [archive.previousMonth, archive.currentMonth].filter(
+    (month) => month.shifts.length > 0,
+  );
 
   return (
     <div className={styles.container}>
@@ -50,6 +84,7 @@ export const ArchivePage = () => {
           >
             {month.monthName}
           </h2>
+          
           <EmployeeProductShiftList list={month.shifts} />
         </div>
       ))}

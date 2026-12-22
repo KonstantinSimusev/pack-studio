@@ -155,10 +155,6 @@ export class ShiftManagementService {
     // Получаем данные сотрудника, который сделал запрос
     const { employeeId, workshopCode, teamNumber, scheduleCode } = profile;
 
-    // УДАЛИТЬ!!!
-    const archives = await this.shiftService.getArchiveShifts('150493af-b5f9-42f2-b045-d0dc0e718e12');
-    console.log(JSON.stringify(archives, null, 2));
-
     // Получаем связянные сущности
     const [workshop, team, schedule] = await Promise.all([
       this.workshopService.getWorkshopByCode(workshopCode),

@@ -336,3 +336,11 @@ export interface IArchiveShifts {
   previousMonth: IMonthShifts;
   currentMonth: IMonthShifts;
 }
+
+export interface IEmployeeProductShiftDetail {
+  shiftDate: Date; // YYYY-MM-DD
+  shiftCode: number;
+  teamNumber: number;
+  products: IEmployeeProduct[];
+  railways: IEmployeeRailway[];
+}

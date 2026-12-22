@@ -277,3 +277,11 @@ export interface ICreateEmployeeRailway {
   workplaceName: string;
   railwayNumber: number;
 }
+
+export interface IEmployeeProductShiftDetail {
+  shiftDate: Date; // YYYY-MM-DD
+  shiftCode: number;
+  teamNumber: number;
+  products: IEmployeeProduct[];
+  railways: IEmployeeRailway[];
+}

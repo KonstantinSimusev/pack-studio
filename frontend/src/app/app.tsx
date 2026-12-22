@@ -23,6 +23,7 @@ import {
 
 import {
   selectIsCreateShiftLoading,
+  selectIsGetArchiveShiftsLoading,
   selectIsGetLastShiftLoading,
   selectIsGetLastShiftReportsLoading,
   selectIsGetShiftLoading,
@@ -31,6 +32,7 @@ import {
 import {
   selectIsCreateEmployeeShiftLoading,
   selectIsDeleteEmployeeShiftLoading,
+  selectIsGetEmployeeProductShiftLoading,
   selectIsUpdateEmployeeShiftLoading,
 } from '../services/slices/employee-shift/slice';
 
@@ -191,6 +193,14 @@ const App = () => {
     selectIsDeleteEmployeeRailwayLoading,
   );
 
+  const isGetArchiveShiftsLoading = useSelector(
+    selectIsGetArchiveShiftsLoading,
+  );
+
+  const isGetEmployeeProductShiftLoading = useSelector(
+    selectIsGetEmployeeProductShiftLoading,
+  );
+
   const isLoading =
     isAuthLoading ||
     isUpdateAccountLoading ||
@@ -216,10 +226,12 @@ const App = () => {
     isProductsReportDownloading ||
     isCreateEmployeeRailwayLoading ||
     isGetEmployeeRailwaysLoading ||
-    isDeleteEmployeeRailwayLoading;
+    isDeleteEmployeeRailwayLoading ||
+    isGetArchiveShiftsLoading ||
+    isGetEmployeeProductShiftLoading;
 
   // Применяем задержку ТОЛЬКО к показу блокирующего слоя
-  const showBlocker = useLoaderWithDelay(isLoading, 300, 300);
+  const showBlocker = useLoaderWithDelay(isLoading, 0, 1000);
 
   // Профиль: загрузка при монтировании и обновление при возврате на вкладку —
   // мастер мог сменить сотруднику рабочее место, пока вкладка неактивна

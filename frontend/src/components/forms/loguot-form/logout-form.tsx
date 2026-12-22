@@ -23,11 +23,14 @@ import {
   clearEmployeeInfo,
 } from '../../../services/slices/employee/slice';
 
-// import {
-//   clearSearchShifts,
-//   clearShift,
-//   clearShifts,
-// } from '../../../services/slices/shift/slice';
+import { clearEmployeeProductShift } from '../../../services/slices/employee-shift/slice';
+
+import {
+  clearShift,
+  clearLastShift,
+  clearLastShiftReports,
+  clearArchiveShifts,
+} from '../../../services/slices/shift/slice';
 
 import { Button } from '../../ui/buttons/button/button';
 import { Form } from '../../ui/form/form';
@@ -59,9 +62,14 @@ export const LogoutForm = () => {
       dispatch(clearEmployeeInfo());
       dispatch(clearEmployeeAccountInfo());
 
-      // dispatch(clearShift());
-      // dispatch(clearShifts());
-      // dispatch(clearSearchShifts());
+      // 3. Сбрасываем смены
+      dispatch(clearShift());
+      dispatch(clearLastShift());
+      dispatch(clearLastShiftReports());
+      dispatch(clearArchiveShifts());
+
+      // 4. Сбрасываем смену работника с продукцией и вагонами
+      dispatch(clearEmployeeProductShift());
 
       // Очищаем состояние оверлеев и модальных окон
       setIsOverlayOpen(false);

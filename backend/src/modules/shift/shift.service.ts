@@ -273,24 +273,10 @@ export class ShiftService {
     return counts;
   }
 
+  // Archive Page
   async getArchiveShifts(employeeId: string): Promise<IArchiveShifts> {
     const shifts =
       await this.shiftRepository.findAllByEmployeeForLastTwoMonths(employeeId);
-
-    // Смена попадает в архив, только если у работника в ней была продукция или вагон;
-    // заодно дедупликация по id
-    const seen = new Set<string>();
-    const active = shifts.filter((shift) => {
-      if (seen.has(shift.id)) return false;
-      seen.add(shift.id);
-
-      return shift.employeeShifts.some(
-        (es) =>
-          es.employee.id === employeeId &&
-          ((es.employeeProducts?.length ?? 0) > 0 ||
-            (es.employeeRailways?.length ?? 0) > 0),
-      );
-    });
 
     const mapShift = (shift: Shift): IEmployeeProductShift => ({
       shiftId: shift.id,
@@ -315,6 +301,7 @@ export class ShiftService {
 
     // Месяцы: предыдущий и текущий, считаем от «сейчас» на сервере
     const now = new Date();
+
     const buildMonth = (month: number): IMonthShifts => {
       const normalized = month < 0 ? 12 + month : month; // январь: -1 -> 11 (декабрь)
       const year = month < 0 ? now.getFullYear() - 1 : now.getFullYear();
@@ -322,7 +309,7 @@ export class ShiftService {
 
       return {
         monthName: `${monthNames[normalized]} ${year}`,
-        shifts: active
+        shifts: shifts
           .filter((s) => String(s.date).startsWith(prefix))
           .map(mapShift),
       };

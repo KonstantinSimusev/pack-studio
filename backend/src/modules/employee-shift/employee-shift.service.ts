@@ -4,7 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import { ISuccess } from '../../shared/interfaces/api.interface';
+import {
+  IEmployeeProductShiftDetail,
+  ISuccess,
+} from '../../shared/interfaces/api.interface';
 import { EmployeeShiftRepository } from './employee-shift.repository';
 import { EmployeeShift } from './entities/employee-shift.entity';
 
@@ -22,6 +25,41 @@ export class EmployeeShiftService {
     }
 
     return employeeShift;
+  }
+
+  // EmployeeProductShift Page: смена работника со всей продукцией и вагонами
+  async getEmployeeProductShift(
+    shiftId: string,
+    employeeId: string,
+  ): Promise<IEmployeeProductShiftDetail> {
+    const employeeShift =
+      await this.employeeShiftRepository.findByShiftAndEmployee(
+        shiftId,
+        employeeId,
+      );
+
+    if (!employeeShift) {
+      throw new NotFoundException('Смена работника не найдена');
+    }
+
+    return {
+      shiftDate: employeeShift.shift.date,
+      shiftCode: employeeShift.shift.shiftCode,
+      teamNumber: employeeShift.shift.team.teamNumber,
+      products: employeeShift.employeeProducts.map((product) => ({
+        id: product.id,
+        actionCode: product.actionType.actionCode,
+        heatNumber: product.heatNumber,
+        partyNumber: product.partyNumber,
+        productNumber: product.productNumber,
+        workplaceName: product.workplace.name,
+      })),
+      railways: employeeShift.employeeRailways.map((railway) => ({
+        id: railway.id,
+        workplaceName: railway.workplace.name,
+        railwayNumber: railway.railwayNumber,
+      })),
+    };
   }
 
   async deleteEmployeeShift(id: string): Promise<ISuccess> {

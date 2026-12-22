@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { IEmployeeRailway } from '../../../utils/api.interfaces';
 import { LayerContext } from '../../../contexts/layer/layerContext';
@@ -13,6 +14,9 @@ interface IProps {
 export const EmployeeRailwayList = ({ list }: IProps) => {
   const { setSelectedId, setIsOverlayOpen, setIsEmployeeRailwayDeleteOpen } =
     useContext(LayerContext);
+
+  const location = useLocation();
+  const isArchivePage = location.pathname.startsWith('/archive');
 
   const onDelete = (id: string) => {
     if (id) {
@@ -31,6 +35,7 @@ export const EmployeeRailwayList = ({ list }: IProps) => {
             index={list.length - index}
             item={item}
             onDelete={() => onDelete(item.id)}
+            isReadOnly={isArchivePage}
           />
         </li>
       ))}

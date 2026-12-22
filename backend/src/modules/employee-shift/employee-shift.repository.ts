@@ -46,6 +46,27 @@ export class EmployeeShiftRepository {
     });
   }
 
+  // EmployeeProductShift Page: смена работника по id смены и работнику —
+  // со всей продукцией и всеми вагонами
+  async findByShiftAndEmployee(
+    shiftId: string,
+    employeeId: string,
+  ): Promise<EmployeeShift | null> {
+    return this.employeeShiftRepository.findOne({
+      where: {
+        shift: { id: shiftId },
+        employee: { id: employeeId },
+      },
+      relations: [
+        'shift',
+        'shift.team',
+        'employeeProducts.actionType',
+        'employeeProducts.workplace',
+        'employeeRailways.workplace',
+      ],
+    });
+  }
+
   // 3. CRUD: Update
   async save(employeeShift: EmployeeShift): Promise<EmployeeShift> {
     return this.employeeShiftRepository.save(employeeShift);

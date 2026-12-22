@@ -12,10 +12,16 @@ interface IProps {
   index: number;
   product: IEmployeeProduct;
   className?: string;
-  onDelete: () => void;
+  onDelete?: () => void; // делаем опциональной
+  isReadOnly?: boolean; // новый флаг
 }
 
-export const EmployeeProductCard = ({ index, product, onDelete }: IProps) => {
+export const EmployeeProductCard = ({
+  index,
+  product,
+  onDelete,
+  isReadOnly,
+}: IProps) => {
   return (
     <div className={styles.card}>
       <div className={styles.topContainer}>
@@ -35,9 +41,15 @@ export const EmployeeProductCard = ({ index, product, onDelete }: IProps) => {
           </span>
         </div>
 
-        <IconButton type='button' onClick={onDelete} className={styles.button}>
-          <DeleteIcon width={24} height={24} />
-        </IconButton>
+        {!isReadOnly && onDelete && (
+          <IconButton
+            type='button'
+            onClick={onDelete}
+            className={styles.button}
+          >
+            <DeleteIcon width={24} height={24} />
+          </IconButton>
+        )}
       </div>
 
       <div className={styles.info}>

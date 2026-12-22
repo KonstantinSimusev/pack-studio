@@ -3,8 +3,10 @@ import { createSlice } from '@reduxjs/toolkit';
 import {
   createEmployeeShift,
   deleteEmployeeShift,
+  getEmployeeProductShift,
   updateEmployeeShift,
 } from './actions';
+import { IEmployeeProductShiftDetail } from '../../../utils/api.interfaces';
 
 interface IEmployeeShiftState {
   addedEmployeeShiftId: string | null;
@@ -17,6 +19,12 @@ interface IEmployeeShiftState {
 
   isDeleteEmployeeShiftLoading: boolean;
   deleteEmployeeShiftError: string | null;
+
+  // Смена работника с продукцией и вагонами — свой домен со своими состояниями
+  employeeProductShift: IEmployeeProductShiftDetail | null;
+  isEmployeeProductShiftLoaded: boolean; // ответ по смене работника получен (любой исход)
+  isGetEmployeeProductShiftLoading: boolean;
+  getEmployeeProductShiftError: string | null;
 }
 
 const initialState: IEmployeeShiftState = {
@@ -30,6 +38,11 @@ const initialState: IEmployeeShiftState = {
 
   isDeleteEmployeeShiftLoading: false,
   deleteEmployeeShiftError: null,
+
+  employeeProductShift: null,
+  isEmployeeProductShiftLoaded: false,
+  isGetEmployeeProductShiftLoading: false,
+  getEmployeeProductShiftError: null,
 };
 
 export const employeeShiftSlice = createSlice({
@@ -51,6 +64,13 @@ export const employeeShiftSlice = createSlice({
       state.isDeleteEmployeeShiftLoading = false;
       state.deleteEmployeeShiftError = null;
     },
+    clearEmployeeProductShift: (state) => {
+      state.employeeProductShift = null;
+      state.isEmployeeProductShiftLoaded = false; // вернулись в «неизвестно»
+    },
+    clearGetEmployeeProductShiftError: (state) => {
+      state.getEmployeeProductShiftError = null;
+    },
   },
   selectors: {
     selectAddedEmployeeShiftId: (state: IEmployeeShiftState) =>
@@ -70,6 +90,15 @@ export const employeeShiftSlice = createSlice({
       state.isDeleteEmployeeShiftLoading,
     selectDeleteEmployeeShiftError: (state: IEmployeeShiftState) =>
       state.deleteEmployeeShiftError,
+
+    selectEmployeeProductShift: (state: IEmployeeShiftState) =>
+      state.employeeProductShift,
+    selectIsEmployeeProductShiftLoaded: (state: IEmployeeShiftState) =>
+      state.isEmployeeProductShiftLoaded,
+    selectIsGetEmployeeProductShiftLoading: (state: IEmployeeShiftState) =>
+      state.isGetEmployeeProductShiftLoading,
+    selectGetEmployeeProductShiftError: (state: IEmployeeShiftState) =>
+      state.getEmployeeProductShiftError,
   },
   extraReducers: (builder) => {
     builder
@@ -117,6 +146,24 @@ export const employeeShiftSlice = createSlice({
         state.isDeleteEmployeeShiftLoading = false;
         state.deleteEmployeeShiftError =
           action.error.message ?? 'Не удалось удалить смену сотрудника';
+      })
+
+      // Получение смены работника с продукцией и вагонами — пишет только в employeeProductShift
+      .addCase(getEmployeeProductShift.pending, (state) => {
+        state.isGetEmployeeProductShiftLoading = true;
+        state.getEmployeeProductShiftError = null;
+      })
+      .addCase(getEmployeeProductShift.fulfilled, (state, action) => {
+        state.isGetEmployeeProductShiftLoading = false;
+        state.getEmployeeProductShiftError = null;
+        state.employeeProductShift = action.payload;
+        state.isEmployeeProductShiftLoaded = true; // <- ключ
+      })
+      .addCase(getEmployeeProductShift.rejected, (state, action) => {
+        state.isGetEmployeeProductShiftLoading = false;
+        state.getEmployeeProductShiftError =
+          action.error.message ?? 'Не удалось получить смену работника';
+        state.isEmployeeProductShiftLoaded = true; // ошибка — тоже завершение
       });
   },
 });
@@ -127,6 +174,8 @@ export const {
   clearCreateEmployeeShift,
   clearUpdateEmployeeShift,
   clearDeleteEmployeeShift,
+  clearEmployeeProductShift,
+  clearGetEmployeeProductShiftError,
 } = employeeShiftSlice.actions;
 
 // Экспорт селекторов
@@ -138,4 +187,8 @@ export const {
   selectUpdateEmployeeShiftError,
   selectIsDeleteEmployeeShiftLoading,
   selectDeleteEmployeeShiftError,
+  selectEmployeeProductShift,
+  selectIsEmployeeProductShiftLoaded,
+  selectIsGetEmployeeProductShiftLoading,
+  selectGetEmployeeProductShiftError,
 } = employeeShiftSlice.selectors;

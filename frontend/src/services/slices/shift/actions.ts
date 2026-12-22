@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
 import {
+  IArchiveShifts,
   ICreateShift,
   ILastShift,
   IShift,
@@ -10,6 +11,7 @@ import {
 
 import {
   createShiftApi,
+  getArchiveShiftsApi,
   getLastShiftApi,
   getLastShiftReportsApi,
   getShiftByIdApi,
@@ -90,23 +92,23 @@ export const getShiftById = createAsyncThunk<IShift, string>(
   },
 );
 
-// export const getShiftsByDate = createAsyncThunk<
-//   IShift[],
-//   { shiftDate: string }
-// >('shifts/getByDate', async ({ shiftDate }): Promise<IShift[]> => {
-//   try {
-//     const response = await getShiftsByDateApi(shiftDate);
-//     // await delay(1000);
-//     return response;
-//   } catch (error) {
-//     // await delay(1000);
-//     if (error instanceof Error) {
-//       throw error; // передаём точное сообщение от бэкенда
-//     }
-
-//     throw new Error('Что-то пошло не так');
-//   }
-// });
+export const getArchiveShifts = createAsyncThunk<IArchiveShifts, void>(
+  'archive/get',
+  async (): Promise<IArchiveShifts> => {
+    try {
+      // Вызываем API функцию
+      const response = await getArchiveShiftsApi();
+      // await delay(1000);
+      return response;
+    } catch (error) {
+      // await delay(1000);
+      if (error instanceof Error) {
+        throw error; // передаём точное сообщение от бэкенда
+      }
+      throw new Error('Что-то пошло не так');
+    }
+  },
+);
 
 // Добавляем задержку кода
 // await delay(1000);

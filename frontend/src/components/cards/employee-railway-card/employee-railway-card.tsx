@@ -11,10 +11,16 @@ interface IProps {
   index: number;
   item: IEmployeeRailway;
   className?: string;
-  onDelete: () => void;
+  onDelete?: () => void; // делаем опциональной
+  isReadOnly?: boolean; // новый флаг
 }
 
-export const EmployeeRailwayCard = ({ index, item, onDelete }: IProps) => {
+export const EmployeeRailwayCard = ({
+  index,
+  item,
+  onDelete,
+  isReadOnly,
+}: IProps) => {
   return (
     <div className={styles.card}>
       <div className={styles.topContainer}>
@@ -22,9 +28,15 @@ export const EmployeeRailwayCard = ({ index, item, onDelete }: IProps) => {
           <span className={clsx(styles.index, styles.blue)}>№ {index}</span>
         </div>
 
-        <IconButton type='button' onClick={onDelete} className={styles.button}>
-          <DeleteIcon width={24} height={24} />
-        </IconButton>
+        {!isReadOnly && onDelete && (
+          <IconButton
+            type='button'
+            onClick={onDelete}
+            className={styles.button}
+          >
+            <DeleteIcon width={24} height={24} />
+          </IconButton>
+        )}
       </div>
 
       <div className={styles.info}>

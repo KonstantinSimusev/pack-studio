@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 import {
+  IArchiveShifts,
   ILastShift,
   IShift,
   IShiftReport,
@@ -8,6 +9,7 @@ import {
 
 import {
   createShift,
+  getArchiveShifts,
   getLastShift,
   getLastShiftReports,
   getShiftById,
@@ -34,6 +36,12 @@ interface IShiftState {
   isLastShiftReportsLoaded: boolean; // ответ по последней смене с рапортами получен (любой исход)
   isGetLastShiftReportsLoading: boolean;
   getLastShiftReportsError: string | null;
+
+  // Архив смен — свой домен со своими состояниями
+  archiveShifts: IArchiveShifts | null;
+  isArchiveShiftsLoaded: boolean; // ответ по архиву получен (любой исход)
+  isGetArchiveShiftsLoading: boolean;
+  getArchiveShiftsError: string | null;
 }
 
 const initialState: IShiftState = {
@@ -53,6 +61,11 @@ const initialState: IShiftState = {
   isLastShiftReportsLoaded: false,
   isGetLastShiftReportsLoading: false,
   getLastShiftReportsError: null,
+
+  archiveShifts: null,
+  isArchiveShiftsLoaded: false,
+  isGetArchiveShiftsLoading: false,
+  getArchiveShiftsError: null,
 };
 
 export const shiftSlice = createSlice({
@@ -79,6 +92,13 @@ export const shiftSlice = createSlice({
       state.lastShiftReports = null;
       state.isLastShiftReportsLoaded = false; // вернулись в «неизвестно»
     },
+    clearArchiveShifts: (state) => {
+      state.archiveShifts = null;
+      state.isArchiveShiftsLoaded = false; // вернулись в «неизвестно»
+    },
+    clearGetArchiveShiftsError: (state) => {
+      state.getArchiveShiftsError = null;
+    },
   },
   selectors: {
     selectIsCreateShiftLoading: (state: IShiftState) =>
@@ -102,6 +122,14 @@ export const shiftSlice = createSlice({
       state.isGetLastShiftReportsLoading,
     selectGetLastShiftReportsError: (state: IShiftState) =>
       state.getLastShiftReportsError,
+
+    selectArchiveShifts: (state: IShiftState) => state.archiveShifts,
+    selectIsArchiveShiftsLoaded: (state: IShiftState) =>
+      state.isArchiveShiftsLoaded,
+    selectIsGetArchiveShiftsLoading: (state: IShiftState) =>
+      state.isGetArchiveShiftsLoading,
+    selectGetArchiveShiftsError: (state: IShiftState) =>
+      state.getArchiveShiftsError,
   },
   extraReducers: (builder) => {
     builder
@@ -168,6 +196,23 @@ export const shiftSlice = createSlice({
           action.error.message ??
           'Не удалось получить последнюю смену с рапортами';
         state.isLastShiftReportsLoaded = true; // ошибка — тоже завершение
+      })
+      // Получение архива смен — пишет только в archiveShifts
+      .addCase(getArchiveShifts.pending, (state) => {
+        state.isGetArchiveShiftsLoading = true;
+        state.getArchiveShiftsError = null;
+      })
+      .addCase(getArchiveShifts.fulfilled, (state, action) => {
+        state.isGetArchiveShiftsLoading = false;
+        state.getArchiveShiftsError = null;
+        state.archiveShifts = action.payload;
+        state.isArchiveShiftsLoaded = true; // <- ключ
+      })
+      .addCase(getArchiveShifts.rejected, (state, action) => {
+        state.isGetArchiveShiftsLoading = false;
+        state.getArchiveShiftsError =
+          action.error.message ?? 'Не удалось получить архив смен';
+        state.isArchiveShiftsLoaded = true; // ошибка — тоже завершение
       });
   },
 });
@@ -176,9 +221,11 @@ export const {
   clearShift,
   clearLastShift,
   clearLastShiftReports,
+  clearArchiveShifts,
   clearCreateShiftError,
   clearGetShiftError,
   clearGetLastShiftError,
+  clearGetArchiveShiftsError,
 } = shiftSlice.actions;
 
 export const {
@@ -195,4 +242,8 @@ export const {
   selectIsLastShiftReportsLoaded,
   selectIsGetLastShiftReportsLoading,
   selectGetLastShiftReportsError,
+  selectArchiveShifts,
+  selectIsArchiveShiftsLoaded,
+  selectIsGetArchiveShiftsLoading,
+  selectGetArchiveShiftsError,
 } = shiftSlice.selectors;

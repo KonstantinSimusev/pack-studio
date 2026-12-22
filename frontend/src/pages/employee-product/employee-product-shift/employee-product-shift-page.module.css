@@ -31,3 +31,8 @@
   margin-right: 4px;
   opacity: 0.6;
 }
+
+.empty {
+  margin: 0 30px;
+  opacity: 0.6;
+}
