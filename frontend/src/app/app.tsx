@@ -231,7 +231,7 @@ const App = () => {
     isGetEmployeeProductShiftLoading;
 
   // Применяем задержку ТОЛЬКО к показу блокирующего слоя
-  const showBlocker = useLoaderWithDelay(isLoading, 0, 1000);
+  const showBlocker = useLoaderWithDelay(isLoading, 300, 300);
 
   // Профиль: загрузка при монтировании и обновление при возврате на вкладку —
   // мастер мог сменить сотруднику рабочее место, пока вкладка неактивна

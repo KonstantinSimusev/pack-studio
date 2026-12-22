@@ -14,7 +14,7 @@ import {
   getEmployeeProductShiftApi,
   updateEmployeeShiftApi,
 } from '../../../utils/api/employee-shift.api';
-import { delay } from '../../../utils/utils';
+// import { delay } from '../../../utils/utils';
 
 export const createEmployeeShift = createAsyncThunk<
   IAddSuccess,
@@ -86,10 +86,10 @@ export const getEmployeeProductShift = createAsyncThunk<
   async (id: string): Promise<IEmployeeProductShiftDetail> => {
     try {
       const response = await getEmployeeProductShiftApi(id);
-      await delay(1000);
+      // await delay(1000);
       return response;
     } catch (error) {
-      await delay(1000);
+      // await delay(1000);
       if (error instanceof Error) {
         throw error;
       }

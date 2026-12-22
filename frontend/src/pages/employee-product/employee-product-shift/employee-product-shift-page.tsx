@@ -86,16 +86,19 @@ export const EmployeeProductShiftPage = () => {
         </div>
 
         <div>
-          {employeeProductShift.products.length > 0 ? (
+          {employeeProductShift.products.length === 0 &&
+            employeeProductShift.railways.length === 0 && (
+              <div className={styles.empty}>
+                Нет продукции и вагонов за смену
+              </div>
+            )}
+
+          {employeeProductShift.products.length > 0 && (
             <EmployeeProductInfoCard list={employeeProductShift.products} />
-          ) : (
-            <div className={styles.empty}>Продукция за смену не найдена</div>
           )}
 
-          {employeeProductShift.railways.length > 0 ? (
+          {employeeProductShift.railways.length > 0 && (
             <EmployeeRailwayInfoCard list={employeeProductShift.railways} />
-          ) : (
-            <div className={styles.empty}>Вагоны за смену не найдены</div>
           )}
         </div>
       </div>
