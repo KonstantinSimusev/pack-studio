@@ -60,9 +60,9 @@ export const EmployeeProductShiftList = ({ list }: IProps) => {
     });
   };
 
-  const handleClick = (id: string) => {
-    setSelectedId(id);
-    navigate(`/archive/${id}`);
+  const handleClick = (shiftId: string) => {
+    setSelectedId(shiftId);
+    navigate(`/archive/${shiftId}`);
   };
 
   return (
@@ -90,11 +90,11 @@ export const EmployeeProductShiftList = ({ list }: IProps) => {
               // плавно доезжаем до неё с центрированием
               goTo(i);
             }}
-            key={item.id}
+            key={item.shiftId}
           >
             <EmployeeProductShiftCard
               item={item}
-              onClick={() => handleClick(item.id)}
+              onClick={() => handleClick(item.shiftId)}
             />
           </div>
         ))}
@@ -104,7 +104,7 @@ export const EmployeeProductShiftList = ({ list }: IProps) => {
       <div className={styles.dots}>
         {list.map((item, i) => (
           <button
-            key={item.id}
+            key={item.shiftId}
             type='button'
             className={clsx(styles.dot, i === activeIndex && styles.activeDot)}
             onClick={() => goTo(i)}

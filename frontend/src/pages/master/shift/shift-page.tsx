@@ -29,7 +29,6 @@ export const ShiftPage = () => {
     setIsOverlayOpen,
     setIsEmployeeAddOpen,
     setSelectedId,
-    // setSelectedDate,
   } = useContext(LayerContext);
 
   const { shiftId } = useParams();
@@ -54,10 +53,6 @@ export const ShiftPage = () => {
   }, []);
 
   const handleBackClick = () => {
-    // if (shift) {
-    //   setSelectedDate(shift.date);
-    // }
-
     navigate(-1);
   };
 

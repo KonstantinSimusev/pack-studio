@@ -63,6 +63,7 @@ import { ArchivePage } from '../pages/employee-product/archive/archive-page';
 import { DefaultPage } from '../pages/default/default-page';
 import { HomePage } from '../pages/home/home-page';
 import { EmployeePage } from '../pages/employee/employee-page';
+import { EmployeeProductShiftPage } from '../pages/employee-product/employee-product-shift/employee-product-shift-page';
 import { ManualInputPage } from '../pages/employee-product/manual-input/manual-input-page';
 import { NotFoundPage } from '../pages/not-found/not-found-page';
 import { PackingReportPage } from '../pages/employee-product/packing-report/packing-report-page';
@@ -255,6 +256,10 @@ const App = () => {
               <Route path='/scan' element={<ScanPage />} />
               <Route path='/manual-input' element={<ManualInputPage />} />
               <Route path='/archive' element={<ArchivePage />} />
+              <Route
+                path='/archive/:shiftId'
+                element={<EmployeeProductShiftPage />}
+              />
               <Route path='/packing-report' element={<PackingReportPage />} />
               <Route path='*' element={<NotFoundPage />} />
             </Route>

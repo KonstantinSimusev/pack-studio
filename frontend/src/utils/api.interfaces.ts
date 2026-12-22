@@ -236,7 +236,7 @@ export interface IReportList {
 }
 
 export interface IEmployeeProductShift {
-  id: string;
+  shiftId: string;
   date: Date; // формат YYYY-MM-DD
   shiftCode: number;
 }

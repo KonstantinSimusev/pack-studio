@@ -320,3 +320,19 @@ export interface IEmployeeRailway {
   railwayNumber: number;
   workplaceName: string;
 }
+
+export interface IEmployeeProductShift {
+  shiftId: string;
+  date: Date; // формат YYYY-MM-DD
+  shiftCode: number;
+}
+
+export interface IMonthShifts {
+  monthName: string;
+  shifts: IEmployeeProductShift[];
+}
+
+export interface IArchiveShifts {
+  previousMonth: IMonthShifts;
+  currentMonth: IMonthShifts;
+}

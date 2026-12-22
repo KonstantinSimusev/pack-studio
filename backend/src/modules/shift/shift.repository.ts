@@ -196,6 +196,36 @@ export class ShiftRepository {
     });
   }
 
+  // Archive Page: смены работника с 1 числа прошлого месяца по сегодня включительно.
+  // Все бригады — работник мог работать и в чужих, активность важнее графика
+  async findAllByEmployeeForLastTwoMonths(
+    employeeId: string,
+  ): Promise<Shift[]> {
+    const now = new Date();
+
+    // 1 число предыдущего месяца
+    const from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+
+    // Сегодня
+    const to = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    return this.shiftRepository.find({
+      where: {
+        date: Between(from, to),
+        employeeShifts: {
+          employee: { id: employeeId },
+        },
+      },
+      relations: [
+        'team',
+        'employeeShifts.employee',
+        'employeeShifts.employeeProducts',
+        'employeeShifts.employeeRailways',
+      ],
+      order: { date: 'DESC' },
+    });
+  }
+
   async countByProfile(
     date: Date,
     shiftCode: number,

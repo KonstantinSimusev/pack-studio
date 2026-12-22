@@ -8,7 +8,6 @@ import {
 } from '../../shared/utils/utils';
 
 import {
-  EActionCode,
   EAttendanceCode,
   EReportTypeCode,
   EScheduleCode,
@@ -154,7 +153,11 @@ export class ShiftManagementService {
   // Timesheet Page
   async getLastShift(profile: IProfile): Promise<ILastShift | null> {
     // Получаем данные сотрудника, который сделал запрос
-    const { workshopCode, teamNumber, scheduleCode } = profile;
+    const { employeeId, workshopCode, teamNumber, scheduleCode } = profile;
+
+    // УДАЛИТЬ!!!
+    const archives = await this.shiftService.getArchiveShifts('150493af-b5f9-42f2-b045-d0dc0e718e12');
+    console.log(JSON.stringify(archives, null, 2));
 
     // Получаем связянные сущности
     const [workshop, team, schedule] = await Promise.all([

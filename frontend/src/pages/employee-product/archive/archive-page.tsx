@@ -18,7 +18,7 @@ const makeShifts = (
     const day = 1 + i * 2;
 
     return {
-      id: `${month}-${day}`,
+      shiftId: `${month}-${day}`,
       date: new Date(2026, month - 1, day),
       shiftCode: i % 2 === 0 ? startShiftCode : 3 - startShiftCode,
     };

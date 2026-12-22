@@ -1,7 +1,8 @@
 .monthTitle {
-  text-align: center;
-  opacity: 0.6;
+  font-size: 20px;
   margin-bottom: 24px;
+  opacity: 0.6;
+  text-align: center;
 }
 
 .bottomContainer {
