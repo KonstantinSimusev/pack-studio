@@ -11,6 +11,7 @@
 .header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 
 .title {
@@ -20,8 +21,14 @@
 }
 
 .workshopName {
+  padding: 4px 10px;
+  opacity: 0.8;
+  background-color: #3a3a3c;
+  border-radius: 8px;
+  align-items: center;
+  white-space: nowrap;
+  line-height: 1;
   font-size: 12px;
-  padding: 4px;
 }
 
 .fullname {
