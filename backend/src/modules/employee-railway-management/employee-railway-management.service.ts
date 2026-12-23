@@ -198,7 +198,7 @@ export class EmployeeRailwayManagementService {
       );
 
     if (employeeRailways.length === 0) {
-      throw new NotFoundException('Смена не найдена');
+      return [];
     }
 
     return employeeRailways.map((railway) => ({

@@ -208,7 +208,7 @@ export class EmployeeProductManagementService {
       );
 
     if (employeeProducts.length === 0) {
-      throw new NotFoundException('Смена не найдена');
+      return { lur: [], packing: [], repack: [], pallet: [], bagCase: [] };
     }
 
     const mapProduct = (product: EmployeeProduct): IEmployeeProductReport => ({
