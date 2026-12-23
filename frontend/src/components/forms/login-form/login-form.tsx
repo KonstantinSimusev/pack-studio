@@ -123,7 +123,7 @@ export const LoginForm = () => {
           navigate('/home');
           break;
 
-        // Укладчики и операторы — на сканирование
+        // Сканирование
         case PROFESSION_CODE.LEAD_OPERATOR:
         case PROFESSION_CODE.OPERATOR:
         case PROFESSION_CODE.PACKER:
@@ -134,6 +134,11 @@ export const LoginForm = () => {
         // Бригадир - отчёт по упаковке
         case PROFESSION_CODE.PACKING_FOREMAN:
           navigate('/packing-report');
+          break;
+
+        // Бригадир - персонал
+        case PROFESSION_CODE.PRODUCTION_FOREMAN:
+          navigate('/employee');
           break;
 
         // Остальные профессии не допущены
